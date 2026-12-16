@@ -69,17 +69,17 @@ export default function LandingScreen({ onOpenGuide }) {
               className="relative w-full max-w-[390px] sm:max-w-[450px] drop-shadow-xl select-none"
             />
           </div>
-          <p className="text-sm sm:text-base text-slate-800 font-semibold max-w-md leading-relaxed bg-white/75 backdrop-blur-sm px-4 py-2.5 rounded-2xl border border-white/80 shadow-sm">
-            Game social deduction multiplayer bertema <strong>budak korporat & sabotase kantor</strong>.
-            Buktikan kamu <strong>Bukan Penjilat</strong> saat Rapat Evaluasi sebelum seluruh tim
-            tumbang burnout di Jam Lembur!
+          <p className="text-sm sm:text-base text-slate-700 font-medium max-w-md leading-relaxed bg-white/85 backdrop-blur-md px-4 py-3 rounded-2xl border border-slate-200/90 shadow-sm">
+            <strong className="text-red-600 font-extrabold">Info HRD:</strong> Ada penyusup yang
+            diam-diam menyabotase proyek tim. Cari pelakunya, <strong>CC ke Bos</strong>, dan kirim{' '}
+            <strong>SP3</strong> sekarang—atau kamu yang bakal dipaksa resign malam ini.
           </p>
 
           <div className="flex flex-wrap justify-center lg:justify-start gap-2 pt-1">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm">
-              <Users className="w-3.5 h-3.5 text-indigo-600" /> 5–10 Karyawan + Bot Testing
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/95 border border-slate-200/90 text-xs font-bold text-slate-700 shadow-sm">
+              <Users className="w-3.5 h-3.5 text-indigo-600" /> 5–10 Karyawan + AI Bot
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/95 border border-slate-200/90 text-xs font-bold text-slate-700 shadow-sm">
               <Sparkles className="w-3.5 h-3.5 text-amber-500" /> 7 Role Unik + Event Kantor
             </span>
           </div>

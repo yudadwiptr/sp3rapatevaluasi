@@ -106,7 +106,7 @@ export default function LobbyScreen() {
                   className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 disabled:opacity-40 transition-colors"
                 >
                   <Bot className="w-4 h-4" />
-                  Tambah Bot Testing
+                  Tambah AI Bot
                 </button>
               </div>
             ) : (
