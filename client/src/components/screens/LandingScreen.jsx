@@ -54,48 +54,8 @@ export default function LandingScreen({ onOpenGuide }) {
 
   return (
     <div className="min-h-screen bg-office-landing-scene text-slate-900 flex flex-col">
-      {/* Top Header */}
-      <div className="border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/assets/ui/favicon.png"
-              alt="SP3 Icon"
-              className="w-8 h-8 rounded-lg shadow-sm"
-            />
-            <span className="font-extrabold text-sm tracking-tight text-slate-900">
-              Bukan Penjilat • Office Sabotase Party Game
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span
-              className={`hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full border ${
-                connected
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : 'bg-amber-50 text-amber-700 border-amber-200'
-              }`}
-            >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  connected ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'
-                }`}
-              />
-              {reconnecting ? 'Menyambung sesi...' : connected ? 'Server Online' : 'Menghubungkan...'}
-            </span>
-            <button
-              type="button"
-              onClick={onOpenGuide}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition-colors"
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              Panduan Role
-            </button>
-          </div>
-        </div>
-      </div>
-
       {/* Main Hero & Portal Card */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-9 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
         {/* Left: Brand Hero */}
         <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
           <img
@@ -289,20 +249,53 @@ export default function LandingScreen({ onOpenGuide }) {
         </div>
       </main>
 
-      {/* Landing-Page-Only Credit Footer */}
-      <footer className="py-4 px-4 text-center border-t border-slate-200/70 bg-white/60 backdrop-blur-sm">
-        <p className="text-xs font-semibold text-slate-500 inline-flex items-center justify-center gap-1.5">
-          <span>Built by</span>
-          <a
-            href="https://yumastudio.digital/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-extrabold text-indigo-600 hover:text-indigo-800 underline decoration-indigo-300 underline-offset-2 transition-colors"
-          >
-            yumastudio.digital
-            <ExternalLink className="w-3 h-3" />
-          </a>
-        </p>
+      {/* Landing-Page-Only Footer with Status, Built By Credit, and Panduan Role */}
+      <footer className="py-3 px-4 border-t border-slate-200/70 bg-white/75 backdrop-blur-md">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          {/* Left: Subtle Server Status */}
+          <div className="flex items-center">
+            <span
+              className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border ${
+                connected
+                  ? 'bg-emerald-50/90 text-emerald-700 border-emerald-200'
+                  : 'bg-amber-50/90 text-amber-700 border-amber-200'
+              }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  connected ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'
+                }`}
+              />
+              {reconnecting ? 'Menyambung...' : connected ? 'Server Online' : 'Menghubungkan...'}
+            </span>
+          </div>
+
+          {/* Center: Built by yumastudio.digital */}
+          <p className="text-xs font-semibold text-slate-600 inline-flex items-center justify-center gap-1.5">
+            <span>Built by</span>
+            <a
+              href="https://yumastudio.digital/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-extrabold text-indigo-600 hover:text-indigo-800 underline decoration-indigo-300 underline-offset-2 transition-colors"
+            >
+              yumastudio.digital
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </p>
+
+          {/* Right: Panduan Role Button */}
+          <div className="flex items-center">
+            <button
+              type="button"
+              onClick={onOpenGuide}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-colors"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              Panduan Role
+            </button>
+          </div>
+        </div>
       </footer>
     </div>
   );
