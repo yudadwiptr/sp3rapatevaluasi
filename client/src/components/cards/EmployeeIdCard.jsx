@@ -246,9 +246,11 @@ export default function EmployeeIdCard({
                       ? player.eliminatedReason === 'SP3'
                         ? `Di-SP3 (Hari ${player.eliminatedDay})`
                         : `Resign (Malam ${player.eliminatedDay})`
-                      : phase === 'RAPAT_EVALUASI' && player.hasVotedDay
-                        ? 'Sudah vote'
-                        : 'Aktif Bekerja'}
+                      : phase === 'LOBBY'
+                        ? 'Siap Rapat'
+                        : phase === 'RAPAT_EVALUASI' && player.hasVotedDay
+                          ? 'Sudah vote'
+                          : 'Aktif Bekerja'}
                   </span>
                 )}
               </div>

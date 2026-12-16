@@ -38,17 +38,22 @@ export default function RoleGuideModal({ open, onClose }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {ROLE_ORDER.map((id) => {
               const role = ROLES_META[id];
+              const isNetral = id === 'INCAR_PESANGON';
               return (
                 <div
                   key={id}
-                  className="flex gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70"
+                  className={`flex gap-3 p-3 rounded-xl border ${
+                    isNetral
+                      ? 'sm:col-span-2 border-amber-300/90 bg-gradient-to-r from-amber-50/90 via-yellow-50/70 to-white'
+                      : 'border-slate-200 bg-slate-50/70'
+                  }`}
                 >
                   <img
                     src={role.image}
                     alt={role.name}
                     className="w-16 h-16 rounded-xl object-cover border border-slate-300 shrink-0"
                   />
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <h3 className="font-extrabold text-sm">{role.name}</h3>
                       <span
