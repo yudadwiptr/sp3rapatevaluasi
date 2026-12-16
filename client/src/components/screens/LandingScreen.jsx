@@ -53,16 +53,22 @@ export default function LandingScreen({ onOpenGuide }) {
   };
 
   return (
-    <div className="min-h-screen bg-office-landing-scene text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-office-landing-scene text-slate-900 flex flex-col relative">
+      {/* Subtle 2px background blur veil so the hero logo pops sharply over the office whiteboard */}
+      <div className="fixed inset-0 bg-slate-50/20 backdrop-blur-[2px] pointer-events-none" />
+
       {/* Main Hero & Portal Card */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+      <main className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
         {/* Left: Brand Hero */}
         <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
-          <img
-            src="/assets/ui/logo-bukan-penjilat.png"
-            alt="Bukan Penjilat - Office Sabotase Party Game"
-            className="w-full max-w-[390px] sm:max-w-[450px] drop-shadow-lg select-none"
-          />
+          <div className="relative">
+            <div className="absolute inset-4 rounded-full bg-white/55 blur-2xl pointer-events-none" />
+            <img
+              src="/assets/ui/logo-bukan-penjilat.png"
+              alt="Bukan Penjilat - Office Sabotase Party Game"
+              className="relative w-full max-w-[390px] sm:max-w-[450px] drop-shadow-xl select-none"
+            />
+          </div>
           <p className="text-sm sm:text-base text-slate-800 font-semibold max-w-md leading-relaxed bg-white/75 backdrop-blur-sm px-4 py-2.5 rounded-2xl border border-white/80 shadow-sm">
             Game social deduction multiplayer bertema <strong>budak korporat & sabotase kantor</strong>.
             Buktikan kamu <strong>Bukan Penjilat</strong> saat Rapat Evaluasi sebelum seluruh tim
@@ -250,7 +256,7 @@ export default function LandingScreen({ onOpenGuide }) {
       </main>
 
       {/* Landing-Page-Only Footer with Status, Built By Credit, and Panduan Role */}
-      <footer className="py-3 px-4 border-t border-slate-200/70 bg-white/75 backdrop-blur-md">
+      <footer className="relative z-10 py-3 px-4 border-t border-slate-200/70 bg-white/80 backdrop-blur-md">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
           {/* Left: Subtle Server Status */}
           <div className="flex items-center">

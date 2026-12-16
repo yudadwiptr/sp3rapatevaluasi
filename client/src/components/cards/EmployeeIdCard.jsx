@@ -158,7 +158,11 @@ export default function EmployeeIdCard({
             </div>
 
             {/* Info + Actions */}
-            <div className="min-w-0 flex-1 flex flex-col justify-center gap-1">
+            <div
+              className={`min-w-0 flex-1 flex flex-col justify-center gap-1 ${
+                isEliminated ? 'pr-[72px]' : ''
+              }`}
+            >
               {/* Name Row */}
               <div className="flex items-center justify-between gap-1">
                 <div className="flex items-center gap-1 min-w-0">
@@ -295,20 +299,20 @@ export default function EmployeeIdCard({
               )}
             </div>
 
-            {/* DIAGONAL STAMP OVERLAY WHEN ELIMINATED */}
+            {/* DIAGONAL STAMP BADGE (Positioned cleanly on right so player name stays 100% readable) */}
             {isEliminated && (
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none bg-black/15">
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none select-none z-10">
                 {player.eliminatedReason === 'SP3' ? (
                   <img
                     src="/assets/ui/stamp-sp3.png"
                     alt="DI-SP3"
-                    className="h-12 max-w-[76%] object-contain drop-shadow animate-stamp-slam"
+                    className="h-8 max-w-[74px] object-contain drop-shadow animate-stamp-slam"
                   />
                 ) : (
                   <div
                     className={`rubber-stamp ${
                       isNight ? 'rubber-stamp-night' : ''
-                    } px-2.5 py-0.5 text-xs rounded animate-stamp-slam`}
+                    } px-1.5 py-0.5 text-[9px] leading-none rounded border-2 animate-stamp-slam`}
                   >
                     RESIGN
                   </div>
