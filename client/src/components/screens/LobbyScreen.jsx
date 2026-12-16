@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bot, Check, Copy, Lock, Play, ShieldCheck, UserPlus, Users } from 'lucide-react';
+import { Bot, Check, Copy, Link2, Lock, Play, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import { useGame } from '../../context/GameContext';
 import { ROLES_META } from '../../lib/rolesMeta';
 import EmployeeIdCard from '../cards/EmployeeIdCard';
@@ -16,8 +16,9 @@ const ALL_ROLE_ORDER = [
 ];
 
 export default function LobbyScreen() {
-  const { room, me, addBot, kickPlayer, startGame } = useGame();
+  const { room, me, addBot, kickPlayer, startGame, pushToast } = useGame();
   const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   if (!room || !me) return null;
 
@@ -33,6 +34,18 @@ export default function LobbyScreen() {
       setTimeout(() => setCopied(false), 1800);
     } catch {
       // ignore
+    }
+  };
+
+  const handleCopyInviteLink = async () => {
+    try {
+      const inviteUrl = `${window.location.origin}/?room=${room.code}`;
+      await navigator.clipboard.writeText(inviteUrl);
+      setCopiedLink(true);
+      pushToast(`Link undangan disalin: ${inviteUrl}`, 'success');
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      pushToast('Gagal menyalin link undangan.', 'error');
     }
   };
 
@@ -81,11 +94,28 @@ export default function LobbyScreen() {
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5" /> Salin
+                      <Copy className="w-3.5 h-3.5" /> Kode
                     </>
                   )}
                 </button>
               </div>
+
+              {/* Copy Auto-Join Invite Link for WhatsApp / Discord */}
+              <button
+                type="button"
+                onClick={handleCopyInviteLink}
+                className="mt-2 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition-colors"
+              >
+                {copiedLink ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600" /> Link Undangan Disalin!
+                  </>
+                ) : (
+                  <>
+                    <Link2 className="w-3.5 h-3.5" /> Salin Link Undangan (Auto-Join)
+                  </>
+                )}
+              </button>
             </div>
 
             {isHost ? (

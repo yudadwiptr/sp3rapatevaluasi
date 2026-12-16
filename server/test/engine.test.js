@@ -221,11 +221,16 @@ function runTests() {
 
     engine.resolveDayVoting(room);
     assert.equal(jester.status, PLAYER_STATUS.SP3);
-    const winner = engine.checkWinConditions(room, jester);
-    assert.equal(winner.winnerTeam, TEAMS.NETRAL);
-    engine.transitionToGameOver(room, winner);
+    assert.equal(room.phase, PHASES.LAST_WORDS, 'SP3 must enter 10s LAST_WORDS phase first');
+
+    // Submit Last Words and verify transition to Incar Pesangon solo win!
+    const lwRes = engine.submitLastWords(room, jester.id, 'Makasih pesangonnya guys!');
+    assert.equal(lwRes.ok, true);
+    assert.equal(room.lastWordsState.text, 'Makasih pesangonnya guys!');
+    engine.finishLastWords(room, jester);
 
     assert.equal(room.phase, PHASES.GAME_OVER);
+    assert.equal(room.gameOver.winnerTeam, TEAMS.NETRAL);
     assert.equal(room.gameOver.awards.length, 4);
     assert.equal(room.gameOver.awards.find((a) => a.id === 'karyawan_ghaib').winnerId, jester.id);
 
@@ -235,7 +240,38 @@ function runTests() {
 
     engine.clearPhaseTimers(room);
   }
-  console.log('✓ 5. CC ke Bos, SP3 Voting, Incar Pesangon Solo Win & Awards verified');
+  console.log('✓ 5. CC ke Bos, SP3 Voting, Last Words, Incar Pesangon Solo Win & Awards verified');
+
+  // 5b. Surat Kaleng (1x anonymous) & Live Meeting Reactions
+  {
+    const { roomManager, engine, emitted } = createHarness();
+    const { room, host } = setupRoomWithPlayers(roomManager, 5);
+    engine.startGame(room, host.id);
+    room.forcedEventChance = 0;
+    engine.transitionToNight(room);
+    engine.resolveNightAndStartMorning(room);
+    engine.afterEmailBlast(room);
+    assert.equal(room.phase, PHASES.RAPAT_EVALUASI);
+
+    // Surat Kaleng works once and never exposes sender ID/name
+    const sk1 = engine.sendSuratKaleng(room, host.id, 'Log IT menunjukkan ada sabotase!');
+    assert.equal(sk1.ok, true);
+    assert.equal(sk1.msg.isAnonymous, true);
+    assert.equal(sk1.msg.senderName, 'Karyawan Anonim');
+    assert.notEqual(sk1.msg.senderId, host.id);
+    const sk2 = engine.sendSuratKaleng(room, host.id, 'Kirim kedua kali');
+    assert.equal(sk2.ok, false, 'Surat Kaleng must be strictly 1x per game');
+
+    // Live Reactions + cooldown
+    const rx1 = engine.triggerReaction(room, host.id, 'red_flag');
+    assert.equal(rx1.ok, true);
+    assert.ok(emitted.roomEvents.some((e) => e.eventName === 'game:reaction'));
+    const rxSpam = engine.triggerReaction(room, host.id, 'ngakak');
+    assert.equal(rxSpam.ok, false, 'Reaction rate-limit must block rapid spam');
+
+    engine.clearPhaseTimers(room);
+  }
+  console.log('✓ 5b. Surat Kaleng (1x anonymous) & Live Meeting Reactions verified');
 
   // 6. Auto-reconnect & Grup Alumni Emoji Voting
   {

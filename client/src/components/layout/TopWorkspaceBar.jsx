@@ -24,6 +24,7 @@ const PHASE_LABELS = {
   JAM_LEMBUR: 'Jam Lembur (Malam)',
   EMAIL_BLAST: 'Email Blast HRD',
   RAPAT_EVALUASI: 'Rapat Evaluasi (Siang)',
+  LAST_WORDS: 'Surat Resign / Pesan Terakhir',
   GAME_OVER: 'Hasil Evaluasi Akhir',
 };
 

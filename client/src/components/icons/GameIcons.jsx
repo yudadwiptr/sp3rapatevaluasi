@@ -228,3 +228,88 @@ export function SystemTagIcon({ tag }) {
       return null;
   }
 }
+
+/**
+ * 5 Crisp Custom Cartoon Vector SVGs for Zoom/Meet Style Floating Reactions (Zero Unicode Emojis!)
+ */
+export function ReactionSvg({ id, className = 'w-5 h-5' }) {
+  switch (id) {
+    case 'red_flag':
+      return (
+        <svg viewBox="0 0 28 28" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M6 25V4" stroke="#1E293B" strokeWidth="2.6" strokeLinecap="round" />
+          <path
+            d="M7 5L23 8.5L19 13L23 17.5L7 19V5Z"
+            fill="#EF4444"
+            stroke="#1E293B"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path d="M10.5 9.5H16" stroke="#FCA5A5" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'ngakak':
+      return (
+        <svg viewBox="0 0 28 28" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="14" cy="14" r="11" fill="#FDE047" stroke="#1E293B" strokeWidth="2.2" />
+          <path d="M8.5 11.5L11.5 10L8.5 8.5" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M19.5 11.5L16.5 10L19.5 8.5" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M8.5 15.5C9.5 20.5 18.5 20.5 19.5 15.5H8.5Z"
+            fill="#EF4444"
+            stroke="#1E293B"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <circle cx="6.2" cy="13.5" r="2.1" fill="#38BDF8" stroke="#1E293B" strokeWidth="1.3" />
+          <circle cx="21.8" cy="13.5" r="2.1" fill="#38BDF8" stroke="#1E293B" strokeWidth="1.3" />
+        </svg>
+      );
+
+    case 'curiga':
+      return (
+        <svg viewBox="0 0 28 28" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="14" cy="14" r="11" fill="#FDBA74" stroke="#1E293B" strokeWidth="2.2" />
+          {/* Raised & furrowed suspicious eyebrows */}
+          <path d="M8 10.5L12 11.8" stroke="#1E293B" strokeWidth="2.1" strokeLinecap="round" />
+          <path d="M16 9.8Q18.5 7.5 21 9.8" stroke="#1E293B" strokeWidth="2.1" strokeLinecap="round" />
+          <circle cx="10.2" cy="13.8" r="1.6" fill="#1E293B" />
+          <circle cx="18.2" cy="13.4" r="1.8" fill="#1E293B" />
+          <path d="M10.5 18.8Q14.5 17.5 18 19.2" stroke="#1E293B" strokeWidth="2.1" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'setuju':
+      return (
+        <svg viewBox="0 0 28 28" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M6 5L8.5 7.5M12 3V6.5M18 4.5L16.5 7.5" stroke="#10B981" strokeWidth="2.2" strokeLinecap="round" />
+          <path
+            d="M11 10.5L15.5 7C16.5 6.3 17.8 6.8 18 8L19.5 13.5L22.5 16.2C23.5 17.2 23.4 18.8 22.3 19.7L16.8 24C14.8 25.5 11.9 25.2 10.3 23.3L6.2 18.2C5.2 17 5.5 15.2 6.8 14.3L11 10.5Z"
+            fill="#FCD0B1"
+            stroke="#1E293B"
+            strokeWidth="2.1"
+            strokeLinejoin="round"
+          />
+          <path d="M11 13.5L16 17.5" stroke="#1E293B" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'nyimak':
+    default:
+      return (
+        <svg viewBox="0 0 28 28" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M10 6.5C10 5 11.5 5 11.5 3.5M15 6.5C15 5 16.5 5 16.5 3.5" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" />
+          <path
+            d="M5.5 10H19.5V19C19.5 21.8 17.3 24 14.5 24H10.5C7.7 24 5.5 21.8 5.5 19V10Z"
+            fill="#FEF3C7"
+            stroke="#1E293B"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path d="M19.5 12H21.5C23.2 12 24.5 13.3 24.5 15C24.5 16.7 23.2 18 21.5 18H19.5" stroke="#1E293B" strokeWidth="2.2" strokeLinecap="round" />
+          <rect x="7.5" y="11.5" width="10" height="3" rx="1.2" fill="#78350F" />
+        </svg>
+      );
+  }
+}

@@ -228,6 +228,33 @@ export function registerSocketHandlers(io, roomManager, engine) {
       return safeReply(cb, res);
     });
 
+    // 14b. Surat Kaleng (1x Anonymous Message per player per game)
+    socket.on('chat:surat_kaleng', (payload = {}, cb) => {
+      const session = roomManager.getSessionBySocket(socket.id);
+      if (!session) return safeReply(cb, { ok: false, error: 'Sesi tidak ditemukan.' });
+
+      const res = engine.sendSuratKaleng(session.room, session.player.id, payload.text);
+      return safeReply(cb, res);
+    });
+
+    // 14c. Live Meeting Floating Reaction (Zoom / Google Meet style)
+    socket.on('day:reaction', (payload = {}, cb) => {
+      const session = roomManager.getSessionBySocket(socket.id);
+      if (!session) return safeReply(cb, { ok: false, error: 'Sesi tidak ditemukan.' });
+
+      const res = engine.triggerReaction(session.room, session.player.id, payload.reactionId);
+      return safeReply(cb, res);
+    });
+
+    // 14d. Last Words / Surat Resign (10s before DI-SP3'd player enters Grup Alumni)
+    socket.on('last_words:submit', (payload = {}, cb) => {
+      const session = roomManager.getSessionBySocket(socket.id);
+      if (!session) return safeReply(cb, { ok: false, error: 'Sesi tidak ditemukan.' });
+
+      const res = engine.submitLastWords(session.room, session.player.id, payload.text);
+      return safeReply(cb, res);
+    });
+
     // 15. Play Again (Reset to Lobby) & Instant Rematch
     socket.on('game:reset', (_payload, cb) => {
       const session = roomManager.getSessionBySocket(socket.id);

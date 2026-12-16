@@ -8,8 +8,10 @@ import LandingScreen from './components/screens/LandingScreen';
 import LobbyScreen from './components/screens/LobbyScreen';
 import RoleRevealModal from './components/screens/RoleRevealModal';
 import EmailBlastModal from './components/screens/EmailBlastModal';
+import LastWordsModal from './components/screens/LastWordsModal';
 import GameWorkspace from './components/screens/GameWorkspace';
 import GameOverScreen from './components/screens/GameOverScreen';
+import { FloatingReactionsOverlay } from './components/panels/MeetingReactions';
 
 function ToastStack({ toasts }) {
   if (!toasts?.length) return null;
@@ -34,7 +36,20 @@ function ToastStack({ toasts }) {
 }
 
 function AppShell() {
-  const { room, privateState, isNight, secondsLeft, toasts, reconnecting, leaveRoom } = useGame();
+  const {
+    room,
+    privateState,
+    me,
+    playerId,
+    isNight,
+    secondsLeft,
+    toasts,
+    floatingReactions,
+    reconnecting,
+    leaveRoom,
+    submitLastWords,
+    sendReaction,
+  } = useGame();
   const [guideOpen, setGuideOpen] = useState(false);
   const [leaveModalOpen, setLeaveModalOpen] = useState(false);
   const [booting, setBooting] = useState(true);
@@ -85,6 +100,7 @@ function AppShell() {
   return (
     <>
       <LoadingSplash visible={booting || reconnecting} />
+      <FloatingReactionsOverlay reactions={floatingReactions} />
       <ToastStack toasts={toasts} />
       <RoleGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
       <ConfirmLeaveModal
@@ -115,7 +131,8 @@ function AppShell() {
           {(room.phase === 'ROLE_REVEAL' ||
             room.phase === 'JAM_LEMBUR' ||
             room.phase === 'EMAIL_BLAST' ||
-            room.phase === 'RAPAT_EVALUASI') && <GameWorkspace />}
+            room.phase === 'RAPAT_EVALUASI' ||
+            room.phase === 'LAST_WORDS') && <GameWorkspace />}
 
           {room.phase === 'GAME_OVER' && (
             <GameOverScreen onRequestLeave={() => setLeaveModalOpen(true)} />
@@ -131,6 +148,17 @@ function AppShell() {
               players={room.players}
               secondsLeft={secondsLeft}
               totalSeconds={room.phaseDuration || 8}
+            />
+          )}
+
+          {room.phase === 'LAST_WORDS' && (
+            <LastWordsModal
+              lastWordsState={room.lastWordsState}
+              meId={me?.id || playerId}
+              secondsLeft={secondsLeft}
+              totalSeconds={room.phaseDuration || 10}
+              onSubmitLastWords={submitLastWords}
+              onReact={sendReaction}
             />
           )}
         </div>

@@ -127,6 +127,14 @@ export const DEPARTMENT_COLORS = {
   Creative: 'bg-fuchsia-600',
 };
 
+export const MEETING_REACTIONS = [
+  { id: 'red_flag', label: 'Red Flag', accent: 'bg-red-50 border-red-300 text-red-700 hover:bg-red-100' },
+  { id: 'ngakak', label: 'Ngakak', accent: 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100' },
+  { id: 'curiga', label: 'Curiga', accent: 'bg-purple-50 border-purple-300 text-purple-800 hover:bg-purple-100' },
+  { id: 'setuju', label: 'Setuju', accent: 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100' },
+  { id: 'nyimak', label: 'Nyimak', accent: 'bg-sky-50 border-sky-300 text-sky-800 hover:bg-sky-100' },
+];
+
 export const STICKY_NOTE_TAGS = [
   'Curiga',
   'Fix Penjilat',

@@ -1,5 +1,6 @@
 import {
   ALUMNI_CLUES,
+  MEETING_REACTIONS,
   PHASES,
   PLAYER_STATUS,
   RANDOM_EVENTS,
@@ -206,6 +207,9 @@ export function scheduleDayBotActions(room, engine) {
 
         if (Math.random() < 0.35 && suspect.status === PLAYER_STATUS.ALIVE) {
           engine.triggerCcKeBos(room, bot.id, suspect.id);
+        } else if (Math.random() < 0.4) {
+          const rx = pickRandom(MEETING_REACTIONS);
+          if (rx) engine.triggerReaction(room, bot.id, rx.id);
         }
       });
     }
@@ -225,6 +229,50 @@ export function scheduleDayBotActions(room, engine) {
       } else {
         engine.submitDayVote(room, bot.id, 'SKIP');
       }
+    });
+  }
+}
+
+/**
+ * Schedules a hilarious corporate farewell quote when a Bot gets DI-SP3,
+ * plus occasional spectator reactions from other bots!
+ */
+export function scheduleLastWordsBotAction(room, sp3Player, engine) {
+  clearBotTimers(room);
+
+  if (sp3Player?.isBot) {
+    scheduleBot(room, 1800, () => {
+      if (room.phase !== PHASES.LAST_WORDS) return;
+      let lines = [
+        'Kalian salah orang! Tunggu saja besok laporan KPI berantakan semua!',
+        'Oke saya resign terhormat, tapi password WiFi pantry tidak saya kasih!',
+        'Ingat ya, yang paling semangat nuduh tadi justru paling mencurigakan!',
+        'Terima kasih kopinya, saya pamit duluan ke Grup Alumni!',
+      ];
+      if (sp3Player.role === ROLES.INCAR_PESANGON) {
+        lines = [
+          'Hahaha terima kasih banyak tim! Akhirnya cair juga pesangon penuh!',
+          'Misi selesai! Selamat lembur, saya mau liburan pakai uang pesangon!',
+        ];
+      } else if (sp3Player.role === ROLES.PENJILAT) {
+        lines = [
+          'Ketahuan juga akhirnya... tapi rekan saya masih duduk manis di sebelah kalian!',
+          'Boleh saya DI-SP3, tapi sabotase kantor belum selesai!',
+        ];
+      }
+      engine.submitLastWords(room, sp3Player.id, pickRandom(lines));
+    });
+  }
+
+  // Let 1–2 random bots pop a floating reaction during Last Words
+  const spectatorBots = Array.from(room.players.values()).filter(
+    (p) => p.isBot && p.id !== sp3Player?.id
+  );
+  for (const bot of spectatorBots.slice(0, 2)) {
+    scheduleBot(room, 1400 + Math.random() * 2200, () => {
+      if (room.phase !== PHASES.LAST_WORDS) return;
+      const rx = pickRandom(MEETING_REACTIONS);
+      if (rx) engine.triggerReaction(room, bot.id, rx.id);
     });
   }
 }

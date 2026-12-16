@@ -97,6 +97,29 @@
   }
 }
 
+@keyframes floatUpReaction {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 18px) scale(0.72);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, -18px) scale(1.06);
+  }
+  50% {
+    opacity: 0.96;
+    transform: translate(-44%, -165px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-56%, -340px) scale(0.9);
+  }
+}
+
+.animate-float-reaction {
+  animation: floatUpReaction 2.9s cubic-bezier(0.22, 0.8, 0.32, 1) forwards;
+}
+
 .animate-float-gentle {
   animation: floatGentle 2.6s ease-in-out infinite;
 }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -6,6 +6,7 @@ import {
   Building2,
   DoorOpen,
   ExternalLink,
+  Link2,
   PlusCircle,
   Sparkles,
   Users,
@@ -29,9 +30,27 @@ export default function LandingScreen({ onOpenGuide }) {
   const [mode, setMode] = useState('create'); // 'create' | 'join'
   const [playerName, setPlayerName] = useState(savedProfile?.playerName || '');
   const [roomCode, setRoomCode] = useState('');
+  const [invitedCode, setInvitedCode] = useState('');
   const [avatarId, setAvatarId] = useState(savedProfile?.avatarId || 1);
   const [department, setDepartment] = useState(savedProfile?.department || DEPARTMENTS[0]);
   const [submitting, setSubmitting] = useState(false);
+  const nameInputRef = useRef(null);
+
+  // Auto-detect ?room=ABCD invite link and pre-fill Join form
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const raw = (params.get('room') || '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .slice(0, 4);
+    if (raw.length === 4) {
+      setMode('join');
+      setRoomCode(raw);
+      setInvitedCode(raw);
+      setTimeout(() => nameInputRef.current?.focus(), 200);
+    }
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -39,15 +58,19 @@ export default function LandingScreen({ onOpenGuide }) {
     setSubmitting(true);
     saveProfile({ playerName: playerName.trim(), avatarId, department });
 
+    let res;
     if (mode === 'create') {
-      await createRoom({ playerName: playerName.trim(), avatarId, department });
+      res = await createRoom({ playerName: playerName.trim(), avatarId, department });
     } else {
-      await joinRoom({
+      res = await joinRoom({
         roomCode: roomCode.trim().toUpperCase(),
         playerName: playerName.trim(),
         avatarId,
         department,
       });
+    }
+    if (res?.ok && typeof window !== 'undefined' && window.location.search.includes('room=')) {
+      window.history.replaceState({}, '', window.location.pathname);
     }
     setSubmitting(false);
   };
@@ -117,6 +140,17 @@ export default function LandingScreen({ onOpenGuide }) {
             </div>
 
             <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
+              {invitedCode && mode === 'join' && (
+                <div className="rounded-xl border border-indigo-300 bg-indigo-50 px-3.5 py-2.5 text-xs text-indigo-950 font-semibold flex items-center gap-2">
+                  <Link2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                  <span>
+                    Undangan rapat terdeteksi untuk ruangan{' '}
+                    <strong className="font-mono">{invitedCode.split('').join('-')}</strong>! Isi
+                    namamu lalu langsung masuk.
+                  </span>
+                </div>
+              )}
+
               {!connected && isRemoteWithoutBackend && (
                 <div className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 font-semibold leading-relaxed">
                   <strong>Info Deploy Vercel:</strong> Backend Socket.io belum ditautkan. Deploy folder{' '}
@@ -150,6 +184,7 @@ export default function LandingScreen({ onOpenGuide }) {
                   Nama Karyawan (Tampil di ID Card)
                 </label>
                 <input
+                  ref={nameInputRef}
                   type="text"
                   required
                   maxLength={20}

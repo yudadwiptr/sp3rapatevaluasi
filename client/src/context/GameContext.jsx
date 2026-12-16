@@ -21,6 +21,7 @@ export function GameProvider({ children }) {
   const [playerId, setPlayerId] = useState(null);
   const [toasts, setToasts] = useState([]);
   const [ccBanner, setCcBanner] = useState(null);
+  const [floatingReactions, setFloatingReactions] = useState([]);
   const [audioState, setAudioState] = useState(() => soundManager.getState());
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
@@ -151,6 +152,8 @@ export function GameProvider({ children }) {
             }
           } else if (nextRoom.phase === 'RAPAT_EVALUASI') {
             soundManager.play('dayBell');
+          } else if (nextRoom.phase === 'LAST_WORDS') {
+            soundManager.play('stamp');
           } else if (nextRoom.phase === 'GAME_OVER') {
             const winnerTeam = nextRoom.gameOver?.winnerTeam;
             if (winnerTeam === 'JUJUR') {
@@ -163,12 +166,22 @@ export function GameProvider({ children }) {
           }
         }
 
-        // 3. Dramatic rubber stamp thud when a player gets DI-SP3
+        // 3. Dramatic rubber stamp thud when a player gets DI-SP3 (non-LAST_WORDS fallback)
         if (
+          nextRoom.phase !== 'LAST_WORDS' &&
           nextRoom.dayVerdict?.type === 'SP3' &&
           prevRoom.dayVerdict?.eliminatedId !== nextRoom.dayVerdict.eliminatedId
         ) {
           soundManager.play('stamp');
+        }
+
+        // 4. Dramatic quote reveal sound when Last Words are submitted
+        if (
+          nextRoom.phase === 'LAST_WORDS' &&
+          nextRoom.lastWordsState?.submitted &&
+          !prevRoom.lastWordsState?.submitted
+        ) {
+          soundManager.play('lastWords');
         }
 
         return nextRoom;
@@ -183,7 +196,9 @@ export function GameProvider({ children }) {
     };
 
     const onChatMessage = (msg) => {
-      if (!msg.isSystem && msg.senderId !== playerIdRef.current) {
+      if (msg.isAnonymous) {
+        soundManager.play('suratKaleng');
+      } else if (!msg.isSystem && msg.senderId !== playerIdRef.current) {
         soundManager.play('chatPop');
       }
 
@@ -226,6 +241,14 @@ export function GameProvider({ children }) {
       }, 5000);
     };
 
+    const onReaction = (rx) => {
+      soundManager.play('reaction');
+      setFloatingReactions((prev) => [...prev.slice(-18), rx]);
+      setTimeout(() => {
+        setFloatingReactions((prev) => prev.filter((item) => item.id !== rx.id));
+      }, 3100);
+    };
+
     const onKicked = (payload) => {
       clearDelayedSounds();
       soundManager.setBgm(null);
@@ -242,6 +265,7 @@ export function GameProvider({ children }) {
     socket.on('player:private', onPrivateState);
     socket.on('chat:message', onChatMessage);
     socket.on('game:cc_alert', onCcAlert);
+    socket.on('game:reaction', onReaction);
     socket.on('room:kicked', onKicked);
 
     if (socket.connected) {
@@ -255,6 +279,7 @@ export function GameProvider({ children }) {
       socket.off('player:private', onPrivateState);
       socket.off('chat:message', onChatMessage);
       socket.off('game:cc_alert', onCcAlert);
+      socket.off('game:reaction', onReaction);
       socket.off('room:kicked', onKicked);
       if (ccTimeoutRef.current) clearTimeout(ccTimeoutRef.current);
       clearDelayedSounds();
@@ -438,6 +463,21 @@ export function GameProvider({ children }) {
     [emitWithAck]
   );
 
+  const sendSuratKaleng = useCallback(
+    (text) => emitWithAck('chat:surat_kaleng', { text }),
+    [emitWithAck]
+  );
+
+  const sendReaction = useCallback(
+    (reactionId) => emitWithAck('day:reaction', { reactionId }),
+    [emitWithAck]
+  );
+
+  const submitLastWords = useCallback(
+    (text) => emitWithAck('last_words:submit', { text }),
+    [emitWithAck]
+  );
+
   const toggleMute = useCallback(() => soundManager.toggleMute(), []);
   const toggleBgmMute = useCallback(() => soundManager.toggleBgmMute(), []);
   const setSfxVolume = useCallback((v) => soundManager.setSfxVolume(v), []);
@@ -461,6 +501,7 @@ export function GameProvider({ children }) {
     secondsLeft,
     toasts,
     ccBanner,
+    floatingReactions,
     muted: audioState.isMuted,
     audioState,
     toggleMute,
@@ -483,6 +524,9 @@ export function GameProvider({ children }) {
     triggerCcKeBos,
     submitDayVote,
     sendChat,
+    sendSuratKaleng,
+    sendReaction,
+    submitLastWords,
   };
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;

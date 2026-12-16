@@ -19,6 +19,7 @@ import NightActionPanel from '../panels/NightActionPanel';
 import AlumniPanel from '../panels/AlumniPanel';
 import ChatPanel from '../panels/ChatPanel';
 import StickyNoteModal from '../panels/StickyNoteModal';
+import { ReactionBar } from '../panels/MeetingReactions';
 import { AlumniClueBadge } from '../icons/GameIcons';
 
 export default function GameWorkspace() {
@@ -34,6 +35,7 @@ export default function GameWorkspace() {
     voteAlumniClue,
     triggerCcKeBos,
     submitDayVote,
+    sendReaction,
   } = useGame();
 
   const [mobileTab, setMobileTab] = useState('chat'); // 'chat' | 'board' | 'role'
@@ -351,6 +353,13 @@ export default function GameWorkspace() {
 
           {/* HERO WIDE CHAT PANEL */}
           <ChatPanel fullHeight />
+
+          {/* Zoom/Meet Style Quick Meeting Reactions Bar during RAPAT_EVALUASI */}
+          {room.phase === 'RAPAT_EVALUASI' && (
+            <div className="flex justify-center shrink-0">
+              <ReactionBar onReact={sendReaction} />
+            </div>
+          )}
         </section>
 
         {/* RIGHT COLUMN (4 cols — FAR RIGHT!): Full-Height Equal-Size Meja Karyawan */}

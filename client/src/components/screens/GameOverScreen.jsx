@@ -1,14 +1,33 @@
-import React from 'react';
-import { Award, Home, LogOut, Play, RotateCcw, Trophy, Users } from 'lucide-react';
+import React, { useState } from 'react';
+import { Award, Check, Download, Home, LogOut, Play, RotateCcw, Trophy, Users } from 'lucide-react';
 import { useGame } from '../../context/GameContext';
 import { ROLES_META } from '../../lib/rolesMeta';
 import EmployeeIdCard from '../cards/EmployeeIdCard';
 import ChatPanel from '../panels/ChatPanel';
 import { AwardMedallion, WinnerCrest } from '../icons/GameIcons';
+import { downloadPaklaringReport } from '../../utils/paklaringGenerator';
 
 export default function GameOverScreen({ onRequestLeave }) {
-  const { room, me, playerId, resetToLobby, rematchGame } = useGame();
+  const { room, me, playerId, resetToLobby, rematchGame, pushToast } = useGame();
+  const [downloading, setDownloading] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+
   if (!room?.gameOver) return null;
+
+  const handleDownloadReport = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      await downloadPaklaringReport(room);
+      setDownloaded(true);
+      pushToast('Surat Paklaring / Laporan Akhir berhasil diunduh!', 'success');
+      setTimeout(() => setDownloaded(false), 2500);
+    } catch {
+      pushToast('Gagal membuat gambar Laporan Akhir.', 'error');
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const { winnerTeam, winnerTitle, winnerSubtitle, winningPlayerIds, awards } = room.gameOver;
   const myId = me?.id || playerId;
@@ -45,8 +64,26 @@ export default function GameOverScreen({ onRequestLeave }) {
             </div>
           </div>
 
-          {/* Action Buttons so nobody is ever stuck on Game Over */}
+          {/* Action Buttons so nobody is ever stuck on Game Over + Shareable Paklaring Download */}
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              disabled={downloading}
+              onClick={handleDownloadReport}
+              className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-lg transition-transform hover:scale-[1.02] disabled:opacity-60"
+            >
+              {downloaded ? (
+                <>
+                  <Check className="w-4 h-4" /> Tersimpan!
+                </>
+              ) : (
+                <>
+                  <Download className="w-4 h-4" />
+                  {downloading ? 'Membuat Gambar...' : 'Download Hasil Rapat'}
+                </>
+              )}
+            </button>
+
             {isHost ? (
               <>
                 <button

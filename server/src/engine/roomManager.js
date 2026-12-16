@@ -70,7 +70,8 @@ export class RoomManager {
       activeEvent: null,
       morningReport: null,
       dayVerdict: null,
-      bulletinClue: null, // Latest winning Alumni emoji clue
+      lastWordsState: null,
+      bulletinClue: null, // Latest winning Alumni clue icon
       ccHistory: [], // Recent "CC ke Bos" alerts
       dayVotes: {}, // voterId -> targetId | 'SKIP'
       nightState: this.createEmptyNightState(),
@@ -130,6 +131,8 @@ export class RoomManager {
       eliminatedReason: null,
       lastBackupTargetId: null,
       lastCcAt: 0,
+      lastReactionAt: 0,
+      usedSuratKaleng: false,
       investigationLogs: [],
       stickyNotes: {}, // Private: { [targetId]: { tag, text, updatedAt } }
       nightActionSelection: null,
@@ -425,6 +428,7 @@ export class RoomManager {
       activeEvent: publicEvent,
       morningReport: room.morningReport,
       dayVerdict: room.dayVerdict,
+      lastWordsState: room.lastWordsState,
       bulletinClue: room.bulletinClue,
       ccHistory: room.ccHistory.slice(-15),
       voteCounts,
@@ -475,6 +479,8 @@ export class RoomManager {
       nightActionSubmitted: room.nightState.submittedIds.has(player.id),
       nightActionSelection: player.nightActionSelection,
       readyForMorning: room.nightState.readyForMorningIds.has(player.id),
+      canUseSuratKaleng: !player.usedSuratKaleng && player.status === PLAYER_STATUS.ALIVE,
+      usedSuratKaleng: Boolean(player.usedSuratKaleng),
       alumniEmojiVotes,
       myAlumniEmoji: isEliminated ? room.nightState.alumniEmojiVotes[player.id] || null : null,
       penjilatMessages: isPenjilat ? room.chats.penjilat.slice(-60) : [],

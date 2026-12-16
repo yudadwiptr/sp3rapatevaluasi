@@ -1,16 +1,28 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Hash, Lock, Send, Skull, ShieldAlert } from 'lucide-react';
+import { Hash, Lock, MailWarning, Send, Skull, ShieldAlert, VenetianMask } from 'lucide-react';
 import { useGame } from '../../context/GameContext';
 import { SystemTagIcon } from '../icons/GameIcons';
 
 export default function ChatPanel({ fullHeight = false }) {
-  const { room, privateState, me, isNight, sendChat } = useGame();
+  const { room, privateState, me, isNight, sendChat, sendSuratKaleng } = useGame();
   const [activeTab, setActiveTab] = useState('public');
   const [text, setText] = useState('');
+  const [anonMode, setAnonMode] = useState(false);
   const bottomRef = useRef(null);
 
   const isEliminated = me && me.status !== 'ALIVE';
   const isPenjilat = privateState?.role === 'PENJILAT';
+  const canSuratKaleng =
+    activeTab === 'public' &&
+    room?.phase === 'RAPAT_EVALUASI' &&
+    !isEliminated &&
+    Boolean(privateState?.canUseSuratKaleng);
+
+  useEffect(() => {
+    if (!canSuratKaleng && anonMode) {
+      setAnonMode(false);
+    }
+  }, [canSuratKaleng, anonMode]);
 
   useEffect(() => {
     if (isEliminated && activeTab === 'penjilat') {
@@ -39,7 +51,7 @@ export default function ChatPanel({ fullHeight = false }) {
 
   const canSend = (() => {
     if (activeTab === 'public') {
-      if (room.phase === 'JAM_LEMBUR') return false;
+      if (room.phase === 'JAM_LEMBUR' || room.phase === 'LAST_WORDS') return false;
       if (isEliminated && room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER') return false;
       return true;
     }
@@ -56,6 +68,9 @@ export default function ChatPanel({ fullHeight = false }) {
     if (activeTab === 'public' && room.phase === 'JAM_LEMBUR') {
       return 'Chat #rapat-evaluasi dikunci selama Jam Lembur.';
     }
+    if (activeTab === 'public' && room.phase === 'LAST_WORDS') {
+      return 'Menyimak Surat Resign / Pesan Terakhir...';
+    }
     if (activeTab === 'public' && isEliminated) {
       return 'Kamu sudah di Grup Alumni. Pindah ke tab #grup-alumni untuk chat!';
     }
@@ -70,7 +85,13 @@ export default function ChatPanel({ fullHeight = false }) {
     const clean = text.trim();
     if (!clean || !canSend) return;
     setText('');
-    await sendChat(activeTab, clean);
+
+    if (anonMode && canSuratKaleng) {
+      setAnonMode(false);
+      await sendSuratKaleng(clean);
+    } else {
+      await sendChat(activeTab, clean);
+    }
   };
 
   return (
@@ -163,11 +184,38 @@ export default function ChatPanel({ fullHeight = false }) {
                 ? 'Channel rahasia sesama Penjilat. Sepakati 1 target sabotase malam ini!'
                 : activeTab === 'alumni'
                   ? 'Selamat datang di Grup Alumni! Diskusi santai & vote sinyal petunjuk di sini.'
-                  : 'Ruang diskusi #rapat-evaluasi siap! Lempar argumen, bukti log IT, atau sanggah tuduhan di sini.'}
+                  : 'Ruang diskusi #rapat-evaluasi siap! Lempar argumen, bukti log IT, atau kirim Surat Kaleng anonim.'}
             </p>
           </div>
         ) : (
           messages.map((m) => {
+            // Special Confidential SURAT KALENG Anonymous Envelope Card
+            if (m.isAnonymous) {
+              return (
+                <div
+                  key={m.id}
+                  className={`rounded-2xl border-2 p-3 space-y-1 shadow-sm animate-slide-down ${
+                    isNight
+                      ? 'bg-amber-950/55 border-amber-500/60 text-amber-100'
+                      : 'bg-gradient-to-br from-amber-50 via-yellow-50/70 to-orange-50/60 border-amber-400 text-amber-950'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                      <MailWarning className="w-3.5 h-3.5 text-amber-600" />
+                      Surat Kaleng • Karyawan Anonim
+                    </span>
+                    <span className="text-[9px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-800">
+                      RAHASIA
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm font-extrabold leading-relaxed break-words">
+                    &ldquo;{m.text}&rdquo;
+                  </p>
+                </div>
+              );
+            }
+
             if (m.isSystem) {
               return (
                 <div
@@ -183,6 +231,7 @@ export default function ChatPanel({ fullHeight = false }) {
                 </div>
               );
             }
+
             const mine = m.senderId === me?.id;
             return (
               <div
@@ -218,47 +267,93 @@ export default function ChatPanel({ fullHeight = false }) {
         <div ref={bottomRef} />
       </div>
 
-      {/* Input Form */}
+      {/* Input Form + Optional 1x Surat Kaleng Toggle */}
       <form
         onSubmit={handleSubmit}
-        className={`p-3 border-t shrink-0 ${
-          isNight ? 'border-slate-800 bg-slate-950/80' : 'border-slate-100 bg-slate-50'
+        className={`p-3 border-t shrink-0 space-y-2 ${
+          anonMode
+            ? 'border-amber-400 bg-amber-50/90'
+            : isNight
+              ? 'border-slate-800 bg-slate-950/80'
+              : 'border-slate-100 bg-slate-50'
         }`}
       >
         {canSend ? (
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              maxLength={260}
-              placeholder={
-                activeTab === 'penjilat'
-                  ? 'Bisikkan rencana sabotase...'
-                  : activeTab === 'alumni'
-                    ? 'Kirim pesan ke Grup Alumni...'
-                    : 'Ketik argumen atau pembelaan di #rapat-evaluasi...'
-              }
-              className={`flex-1 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium border focus:outline-none focus:ring-2 ${
-                isNight
-                  ? 'bg-slate-900 border-slate-700 text-white placeholder:text-slate-500 focus:ring-red-500/40'
-                  : 'bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:ring-indigo-500/30'
-              }`}
-            />
-            <button
-              type="submit"
-              disabled={!text.trim()}
-              className={`px-3.5 py-2.5 rounded-xl text-white transition-colors disabled:opacity-40 flex items-center justify-center ${
-                activeTab === 'penjilat'
-                  ? 'bg-red-600 hover:bg-red-700'
-                  : activeTab === 'alumni'
-                    ? 'bg-purple-600 hover:bg-purple-700'
-                    : 'bg-indigo-600 hover:bg-indigo-700'
-              }`}
-            >
-              <Send className="w-4 h-4" />
-            </button>
-          </div>
+          <>
+            {/* Surat Kaleng Mode Indicator */}
+            {anonMode && canSuratKaleng && (
+              <div className="flex items-center justify-between text-[11px] font-extrabold text-amber-900 px-1">
+                <span className="inline-flex items-center gap-1.5">
+                  <VenetianMask className="w-3.5 h-3.5 text-amber-700" />
+                  Mode Surat Kaleng Aktif — Terkirim sebagai Karyawan Anonim (1x per game)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAnonMode(false)}
+                  className="underline text-amber-700 hover:text-amber-900"
+                >
+                  Batal
+                </button>
+              </div>
+            )}
+
+            <div className="flex items-center gap-2">
+              {canSuratKaleng && (
+                <button
+                  type="button"
+                  onClick={() => setAnonMode((v) => !v)}
+                  title="Kirim 1 pesan anonim (Surat Kaleng) ke #rapat-evaluasi"
+                  className={`inline-flex items-center gap-1 px-2.5 py-2.5 rounded-xl text-xs font-extrabold border shrink-0 transition-all ${
+                    anonMode
+                      ? 'bg-amber-500 text-slate-950 border-amber-600 shadow-sm'
+                      : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300'
+                  }`}
+                >
+                  <VenetianMask className="w-4 h-4" />
+                  <span className="hidden sm:inline">Surat Kaleng</span>
+                </button>
+              )}
+
+              <input
+                type="text"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                maxLength={anonMode ? 220 : 260}
+                placeholder={
+                  anonMode
+                    ? 'Tulis bocoran anonim atas nama Karyawan Anonim...'
+                    : activeTab === 'penjilat'
+                      ? 'Bisikkan rencana sabotase...'
+                      : activeTab === 'alumni'
+                        ? 'Kirim pesan ke Grup Alumni...'
+                        : 'Ketik argumen atau pembelaan di #rapat-evaluasi...'
+                }
+                className={`flex-1 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium border focus:outline-none focus:ring-2 ${
+                  anonMode
+                    ? 'bg-white border-amber-400 text-slate-900 placeholder:text-amber-700/60 focus:ring-amber-500/40'
+                    : isNight
+                      ? 'bg-slate-900 border-slate-700 text-white placeholder:text-slate-500 focus:ring-red-500/40'
+                      : 'bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:ring-indigo-500/30'
+                }`}
+              />
+
+              <button
+                type="submit"
+                disabled={!text.trim()}
+                className={`px-3.5 py-2.5 rounded-xl text-white transition-colors disabled:opacity-40 flex items-center justify-center shrink-0 ${
+                  anonMode
+                    ? 'bg-amber-600 hover:bg-amber-700'
+                    : activeTab === 'penjilat'
+                      ? 'bg-red-600 hover:bg-red-700'
+                      : activeTab === 'alumni'
+                        ? 'bg-purple-600 hover:bg-purple-700'
+                        : 'bg-indigo-600 hover:bg-indigo-700'
+                }`}
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </div>
+          </>
         ) : (
           <div
             className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold ${

@@ -4,6 +4,7 @@ export const PHASES = {
   JAM_LEMBUR: 'JAM_LEMBUR',
   EMAIL_BLAST: 'EMAIL_BLAST',
   RAPAT_EVALUASI: 'RAPAT_EVALUASI',
+  LAST_WORDS: 'LAST_WORDS',
   GAME_OVER: 'GAME_OVER',
 };
 
@@ -43,10 +44,21 @@ export const TIMERS = {
   EMAIL_BLAST: 8,
   RAPAT_EVALUASI: 90,
   RAPAT_EVALUASI_SIDAK: 30,
+  LAST_WORDS: 10,
+  LAST_WORDS_AFTER_SUBMIT: 3,
   DAY_VERDICT_PAUSE: 4,
   QUICK_ADVANCE: 3,
   CC_COOLDOWN_MS: 5000,
+  REACTION_COOLDOWN_MS: 1200,
 };
+
+export const MEETING_REACTIONS = [
+  { id: 'red_flag', label: 'Red Flag' },
+  { id: 'ngakak', label: 'Ngakak' },
+  { id: 'curiga', label: 'Curiga' },
+  { id: 'setuju', label: 'Setuju' },
+  { id: 'nyimak', label: 'Nyimak' },
+];
 
 export const MIN_PLAYERS = 5;
 export const MAX_PLAYERS = 10;

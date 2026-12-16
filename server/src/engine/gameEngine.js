@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import {
   ALUMNI_CLUES,
   MAX_PLAYERS,
+  MEETING_REACTIONS,
   MIN_PLAYERS,
   PHASES,
   PLAYER_STATUS,
@@ -22,6 +23,7 @@ import {
 import {
   clearBotTimers,
   scheduleDayBotActions,
+  scheduleLastWordsBotAction,
   scheduleNightBotActions,
 } from './botController.js';
 
@@ -135,6 +137,8 @@ export class GameEngine {
       p.eliminatedReason = null;
       p.lastBackupTargetId = null;
       p.lastCcAt = 0;
+      p.lastReactionAt = 0;
+      p.usedSuratKaleng = false;
       p.investigationLogs = [];
       p.stickyNotes = {};
       p.nightActionSelection = null;
@@ -144,6 +148,7 @@ export class GameEngine {
     room.activeEvent = null;
     room.morningReport = null;
     room.dayVerdict = null;
+    room.lastWordsState = null;
     room.bulletinClue = null;
     room.ccHistory = [];
     room.dayVotes = {};
@@ -263,6 +268,7 @@ export class GameEngine {
     room.day += 1;
     room.phase = PHASES.JAM_LEMBUR;
     room.dayVerdict = null;
+    room.lastWordsState = null;
     room.dayVotes = {};
     room.nightState = this.roomManager.createEmptyNightState();
 
@@ -838,24 +844,20 @@ export class GameEngine {
         message: `${sp3Player.name} resmi DI-SP3 dari perusahaan (${highestVotes} suara)!`,
       };
       this.addSystemMessage(room, 'public', `KEPUTUSAN RAPAT: ${room.dayVerdict.message}`, 'SP3');
-      this.addSystemMessage(
-        room,
-        'alumni',
-        `${sp3Player.name} baru saja DI-SP3 dan bergabung di Grup Alumni!`,
-        'ALUMNI'
-      );
-    } else {
-      room.dayVerdict = {
-        type: 'NO_SP3',
-        eliminatedId: null,
-        eliminatedName: null,
-        votes: 0,
-        message: isTie
-          ? 'Suara rapat seri! Tidak ada karyawan yang menerima SP3 hari ini.'
-          : 'Rapat memutuskan menunda SP3 hari ini. Semua karyawan lanjut lembur.',
-      };
-      this.addSystemMessage(room, 'public', `KEPUTUSAN RAPAT: ${room.dayVerdict.message}`, 'INFO');
+      this.transitionToLastWords(room, sp3Player, highestVotes);
+      return;
     }
+
+    room.dayVerdict = {
+      type: 'NO_SP3',
+      eliminatedId: null,
+      eliminatedName: null,
+      votes: 0,
+      message: isTie
+        ? 'Suara rapat seri! Tidak ada karyawan yang menerima SP3 hari ini.'
+        : 'Rapat memutuskan menunda SP3 hari ini. Semua karyawan lanjut lembur.',
+    };
+    this.addSystemMessage(room, 'public', `KEPUTUSAN RAPAT: ${room.dayVerdict.message}`, 'INFO');
 
     room.phaseEndsAt = Date.now() + TIMERS.DAY_VERDICT_PAUSE * 1000;
     room.phaseDuration = TIMERS.DAY_VERDICT_PAUSE;
@@ -864,13 +866,173 @@ export class GameEngine {
 
     room.verdictTimer = setTimeout(() => {
       room.verdictTimer = null;
-      const winner = this.checkWinConditions(room, sp3Player);
+      const winner = this.checkWinConditions(room, null);
       if (winner) {
         this.transitionToGameOver(room, winner);
       } else {
         this.transitionToNight(room);
       }
     }, TIMERS.DAY_VERDICT_PAUSE * 1000);
+  }
+
+  transitionToLastWords(room, sp3Player, votes) {
+    this.clearPhaseTimers(room);
+    room.phase = PHASES.LAST_WORDS;
+    room.lastWordsState = {
+      playerId: sp3Player.id,
+      playerName: sp3Player.name,
+      avatarId: sp3Player.avatarId,
+      department: sp3Player.department,
+      employeeCode: sp3Player.employeeCode,
+      votes,
+      text: '',
+      submitted: false,
+    };
+
+    this.setPhaseTimer(room, TIMERS.LAST_WORDS, () => {
+      this.finishLastWords(room, sp3Player);
+    });
+
+    this.hooks.broadcastRoomState(room);
+    this.hooks.emitAllPrivateStates(room);
+
+    scheduleLastWordsBotAction(room, sp3Player, this);
+  }
+
+  submitLastWords(room, playerId, rawText) {
+    if (room.phase !== PHASES.LAST_WORDS || !room.lastWordsState) {
+      return { ok: false, error: 'Bukan fase Pesan Terakhir.' };
+    }
+    if (room.lastWordsState.playerId !== playerId) {
+      return {
+        ok: false,
+        error: 'Hanya karyawan yang terkena DI-SP3 yang dapat menulis Surat Resign.',
+      };
+    }
+    if (room.lastWordsState.submitted) {
+      return { ok: false, error: 'Pesan terakhirmu sudah dikirim.' };
+    }
+
+    const clean = String(rawText || '').trim().slice(0, 180);
+    if (!clean) {
+      return { ok: false, error: 'Tulis pesan terakhirmu terlebih dahulu.' };
+    }
+
+    room.lastWordsState = {
+      ...room.lastWordsState,
+      text: clean,
+      submitted: true,
+    };
+
+    const sp3Player = room.players.get(playerId);
+    this.addSystemMessage(
+      room,
+      'public',
+      `SURAT RESIGN ${room.lastWordsState.playerName}: "${clean}"`,
+      'LAST_WORDS'
+    );
+
+    this.hooks.broadcastRoomState(room);
+
+    this.shortCircuitTimer(room, TIMERS.LAST_WORDS_AFTER_SUBMIT, () => {
+      this.finishLastWords(room, sp3Player);
+    });
+
+    return { ok: true };
+  }
+
+  finishLastWords(room, sp3Player) {
+    if (room.phase !== PHASES.LAST_WORDS) return;
+    this.clearPhaseTimers(room);
+
+    const target =
+      sp3Player || (room.lastWordsState && room.players.get(room.lastWordsState.playerId));
+    if (target) {
+      this.addSystemMessage(
+        room,
+        'alumni',
+        `${target.name} resmi pindah ke Grup Alumni setelah menyampaikan pesan terakhir!`,
+        'ALUMNI'
+      );
+    }
+
+    room.lastWordsState = null;
+
+    const winner = this.checkWinConditions(room, target);
+    if (winner) {
+      this.transitionToGameOver(room, winner);
+    } else {
+      this.transitionToNight(room);
+    }
+  }
+
+  triggerReaction(room, playerId, reactionId) {
+    if (room.phase !== PHASES.RAPAT_EVALUASI && room.phase !== PHASES.LAST_WORDS) {
+      return { ok: false, error: 'Reaksi rapat hanya aktif saat Rapat Evaluasi.' };
+    }
+    const player = room.players.get(playerId);
+    if (!player) return { ok: false, error: 'Pemain tidak ditemukan.' };
+
+    const meta = MEETING_REACTIONS.find((r) => r.id === reactionId);
+    if (!meta) return { ok: false, error: 'Reaksi tidak valid.' };
+
+    const now = Date.now();
+    if (now - (player.lastReactionAt || 0) < TIMERS.REACTION_COOLDOWN_MS) {
+      return { ok: false, error: 'Tunggu sebentar sebelum kirim reaksi lagi.' };
+    }
+    player.lastReactionAt = now;
+
+    const payload = {
+      id: `rx_${crypto.randomBytes(4).toString('hex')}`,
+      reactionId: meta.id,
+      label: meta.label,
+      senderId: player.id,
+      senderName: player.name,
+      xPercent: 14 + Math.floor(Math.random() * 72),
+      timestamp: now,
+    };
+
+    this.hooks.emitToRoom(room, 'game:reaction', payload);
+    return { ok: true, reaction: payload };
+  }
+
+  sendSuratKaleng(room, playerId, rawText) {
+    if (room.phase !== PHASES.RAPAT_EVALUASI) {
+      return { ok: false, error: 'Surat Kaleng hanya bisa dikirim saat Rapat Evaluasi.' };
+    }
+    const player = room.players.get(playerId);
+    if (!player || player.status !== PLAYER_STATUS.ALIVE) {
+      return { ok: false, error: 'Hanya karyawan aktif yang dapat mengirim Surat Kaleng.' };
+    }
+    if (player.usedSuratKaleng) {
+      return { ok: false, error: 'Kuota Surat Kaleng kamu (1x per permainan) sudah terpakai.' };
+    }
+    const text = String(rawText || '').trim().slice(0, 220);
+    if (!text) {
+      return { ok: false, error: 'Isi Surat Kaleng tidak boleh kosong.' };
+    }
+
+    player.usedSuratKaleng = true;
+
+    const msg = {
+      id: `anon_${crypto.randomBytes(4).toString('hex')}`,
+      channel: 'public',
+      senderId: 'KARYAWAN_ANONIM',
+      senderName: 'Karyawan Anonim',
+      isAnonymous: true,
+      isSystem: false,
+      text,
+      timestamp: Date.now(),
+    };
+
+    room.chats.public.push(msg);
+    if (room.chats.public.length > 120) {
+      room.chats.public.shift();
+    }
+
+    this.broadcastChatMessage(room, 'public', msg);
+    this.hooks.emitPrivateState(room, player.id);
+    return { ok: true, msg };
   }
 
   /**
@@ -1014,6 +1176,7 @@ export class GameEngine {
     room.activeEvent = null;
     room.morningReport = null;
     room.dayVerdict = null;
+    room.lastWordsState = null;
     room.bulletinClue = null;
     room.ccHistory = [];
     room.dayVotes = {};
@@ -1034,6 +1197,8 @@ export class GameEngine {
       p.eliminatedReason = null;
       p.lastBackupTargetId = null;
       p.lastCcAt = 0;
+      p.lastReactionAt = 0;
+      p.usedSuratKaleng = false;
       p.investigationLogs = [];
       p.stickyNotes = {};
       p.nightActionSelection = null;
