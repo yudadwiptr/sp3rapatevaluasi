@@ -9,7 +9,7 @@ import React, {
 } from 'react';
 import { socket } from '../lib/socket';
 import { clearSession, loadSession, saveSession } from '../lib/storage';
-import { playSound } from '../lib/sound';
+import { soundManager } from '../utils/soundManager';
 
 const GameContext = createContext(null);
 
@@ -21,7 +21,7 @@ export function GameProvider({ children }) {
   const [playerId, setPlayerId] = useState(null);
   const [toasts, setToasts] = useState([]);
   const [ccBanner, setCcBanner] = useState(null);
-  const [muted, setMuted] = useState(false);
+  const [audioState, setAudioState] = useState(() => soundManager.getState());
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
 
@@ -29,9 +29,28 @@ export function GameProvider({ children }) {
   playerIdRef.current = playerId;
 
   const ccTimeoutRef = useRef(null);
-  const mutedRef = useRef(muted);
-  mutedRef.current = muted;
-  const lastTickSecRef = useRef(null);
+  const lastTickKeyRef = useRef(null);
+  const lastEventSoundKeyRef = useRef(null);
+  const delayedSoundTimersRef = useRef([]);
+
+  const clearDelayedSounds = useCallback(() => {
+    for (const t of delayedSoundTimersRef.current) {
+      clearTimeout(t);
+    }
+    delayedSoundTimersRef.current = [];
+  }, []);
+
+  const scheduleSound = useCallback((key, delayMs) => {
+    const id = setTimeout(() => {
+      soundManager.play(key);
+    }, delayMs);
+    delayedSoundTimersRef.current.push(id);
+  }, []);
+
+  // Subscribe to soundManager state (isMuted, isBgmMuted, volumes persisted in localStorage)
+  useEffect(() => {
+    return soundManager.subscribe(setAudioState);
+  }, []);
 
   const pushToast = useCallback((message, type = 'info') => {
     const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
@@ -79,42 +98,77 @@ export function GameProvider({ children }) {
       if (nextRoom?.serverNow) {
         setClockOffsetMs(nextRoom.serverNow - Date.now());
       }
-      setRoom((prevRoom) => {
-        const prevPhase = prevRoom?.phase;
 
-        // Player joined sound in Lobby
+      setRoom((prevRoom) => {
+        // Initial room join or reconnect hydration: do NOT burst transition SFX
+        if (!prevRoom) {
+          if (nextRoom.activeEvent) {
+            lastEventSoundKeyRef.current = `${nextRoom.day}_${nextRoom.activeEvent.type}`;
+          }
+          return nextRoom;
+        }
+
+        const prevPhase = prevRoom.phase;
+
+        // 1. Player joined in Lobby
         if (
-          prevRoom &&
-          prevRoom.phase === 'LOBBY' &&
+          prevPhase === 'LOBBY' &&
           nextRoom.phase === 'LOBBY' &&
           nextRoom.players.length > prevRoom.players.length
         ) {
-          playSound('join', mutedRef.current);
+          soundManager.play('join');
         }
 
-        // Phase transition sounds
-        if (prevPhase && prevPhase !== nextRoom.phase) {
-          if (nextRoom.phase === 'ROLE_REVEAL') playSound('roleReveal', mutedRef.current);
-          if (nextRoom.phase === 'JAM_LEMBUR') playSound('night', mutedRef.current);
-          if (nextRoom.phase === 'EMAIL_BLAST') {
-            playSound('email', mutedRef.current);
+        // 2. Phase transitions (cancel any pending delayed SFX from prior phase to prevent overlap)
+        if (prevPhase !== nextRoom.phase) {
+          clearDelayedSounds();
+
+          if (nextRoom.phase === 'ROLE_REVEAL') {
+            soundManager.play('roleReveal');
+          } else if (nextRoom.phase === 'JAM_LEMBUR') {
+            if (nextRoom.activeEvent?.type === 'SERVER_DOWN') {
+              const evKey = `${nextRoom.day}_SERVER_DOWN`;
+              if (lastEventSoundKeyRef.current !== evKey) {
+                lastEventSoundKeyRef.current = evKey;
+                scheduleSound('eventAlert', 260);
+              }
+            }
+          } else if (nextRoom.phase === 'EMAIL_BLAST') {
+            soundManager.play('emailBlast');
+
             if (nextRoom.morningReport?.outcomeType === 'RESIGN') {
-              setTimeout(() => playSound('stamp', mutedRef.current), 360);
+              scheduleSound('stamp', 380);
+            }
+
+            if (nextRoom.morningReport?.event) {
+              const evType = nextRoom.morningReport.event.type;
+              const evKey = `${nextRoom.day}_${evType}`;
+              if (lastEventSoundKeyRef.current !== evKey) {
+                lastEventSoundKeyRef.current = evKey;
+                const delay = nextRoom.morningReport.outcomeType === 'RESIGN' ? 820 : 480;
+                scheduleSound('eventAlert', delay);
+              }
+            }
+          } else if (nextRoom.phase === 'RAPAT_EVALUASI') {
+            soundManager.play('dayBell');
+          } else if (nextRoom.phase === 'GAME_OVER') {
+            const winnerTeam = nextRoom.gameOver?.winnerTeam;
+            if (winnerTeam === 'JUJUR') {
+              soundManager.play('winJujur');
+            } else if (winnerTeam === 'SABOTASE') {
+              soundManager.play('winSabotase');
+            } else if (winnerTeam === 'NETRAL') {
+              soundManager.play('winPesangon');
             }
           }
-          if (nextRoom.phase === 'RAPAT_EVALUASI') playSound('day', mutedRef.current);
-          if (nextRoom.phase === 'GAME_OVER') {
-            const didWin = nextRoom.gameOver?.winningPlayerIds?.includes(playerIdRef.current);
-            playSound(didWin ? 'win' : 'lose', mutedRef.current);
-          }
         }
 
-        // Dramatic stamp thud on DI-SP3 verdict
+        // 3. Dramatic rubber stamp thud when a player gets DI-SP3
         if (
           nextRoom.dayVerdict?.type === 'SP3' &&
-          prevRoom?.dayVerdict?.eliminatedId !== nextRoom.dayVerdict.eliminatedId
+          prevRoom.dayVerdict?.eliminatedId !== nextRoom.dayVerdict.eliminatedId
         ) {
-          playSound('stamp', mutedRef.current);
+          soundManager.play('stamp');
         }
 
         return nextRoom;
@@ -130,7 +184,7 @@ export function GameProvider({ children }) {
 
     const onChatMessage = (msg) => {
       if (!msg.isSystem && msg.senderId !== playerIdRef.current) {
-        playSound('chat', mutedRef.current);
+        soundManager.play('chatPop');
       }
 
       if (msg.channel === 'public') {
@@ -164,7 +218,7 @@ export function GameProvider({ children }) {
     };
 
     const onCcAlert = (alert) => {
-      playSound('cc', mutedRef.current);
+      soundManager.play('ccBos');
       setCcBanner(alert);
       if (ccTimeoutRef.current) clearTimeout(ccTimeoutRef.current);
       ccTimeoutRef.current = setTimeout(() => {
@@ -173,6 +227,8 @@ export function GameProvider({ children }) {
     };
 
     const onKicked = (payload) => {
+      clearDelayedSounds();
+      soundManager.setBgm(null);
       clearSession();
       setRoom(null);
       setPrivateState(null);
@@ -201,14 +257,37 @@ export function GameProvider({ children }) {
       socket.off('game:cc_alert', onCcAlert);
       socket.off('room:kicked', onKicked);
       if (ccTimeoutRef.current) clearTimeout(ccTimeoutRef.current);
+      clearDelayedSounds();
     };
-  }, [attemptReconnect, pushToast]);
+  }, [attemptReconnect, pushToast, clearDelayedSounds, scheduleSound]);
 
-  // Synchronized countdown clock + subtle last-5s urgent tick sound
+  // Synchronize dynamic phase Ambience / BGM with smooth fade-in / fade-out (zero overlap)
+  useEffect(() => {
+    if (!room) {
+      soundManager.setBgm(null);
+      return;
+    }
+    if (room.phase === 'JAM_LEMBUR') {
+      soundManager.setBgm('night');
+    } else if (room.phase === 'RAPAT_EVALUASI') {
+      soundManager.setBgm('day');
+    } else {
+      soundManager.setBgm(null);
+    }
+  }, [room?.phase, Boolean(room)]);
+
+  // Stop BGM cleanly on unmount
+  useEffect(() => {
+    return () => {
+      soundManager.setBgm(null);
+    };
+  }, []);
+
+  // Synchronized countdown clock + soft clock tick every second during LAST 10 SECONDS
   useEffect(() => {
     if (!room?.phaseEndsAt) {
       setSecondsLeft(0);
-      lastTickSecRef.current = null;
+      lastTickKeyRef.current = null;
       return undefined;
     }
     const tick = () => {
@@ -218,18 +297,21 @@ export function GameProvider({ children }) {
 
       if (
         (room.phase === 'JAM_LEMBUR' || room.phase === 'RAPAT_EVALUASI') &&
+        !room.dayVerdict &&
         diff >= 1 &&
-        diff <= 5 &&
-        lastTickSecRef.current !== diff
+        diff <= 10
       ) {
-        lastTickSecRef.current = diff;
-        playSound('tick', mutedRef.current);
+        const key = `${room.day}_${room.phase}_${diff}`;
+        if (lastTickKeyRef.current !== key) {
+          lastTickKeyRef.current = key;
+          soundManager.play('tick');
+        }
       }
     };
     tick();
     const id = setInterval(tick, 250);
     return () => clearInterval(id);
-  }, [room?.phaseEndsAt, room?.phase, clockOffsetMs]);
+  }, [room?.phaseEndsAt, room?.phase, room?.day, room?.dayVerdict, clockOffsetMs]);
 
   const emitWithAck = useCallback(
     (event, payload = {}) =>
@@ -248,7 +330,7 @@ export function GameProvider({ children }) {
     async ({ playerName, avatarId, department }) => {
       const res = await emitWithAck('room:create', { playerName, avatarId, department });
       if (res.ok) {
-        playSound('join', mutedRef.current);
+        soundManager.play('join');
         setPlayerId(res.playerId);
         saveSession({
           roomCode: res.roomCode,
@@ -270,7 +352,7 @@ export function GameProvider({ children }) {
         department,
       });
       if (res.ok) {
-        playSound('join', mutedRef.current);
+        soundManager.play('join');
         setPlayerId(res.playerId);
         saveSession({
           roomCode: res.roomCode,
@@ -284,12 +366,14 @@ export function GameProvider({ children }) {
   );
 
   const leaveRoom = useCallback(async () => {
+    clearDelayedSounds();
+    soundManager.setBgm(null);
     await emitWithAck('room:leave');
     clearSession();
     setRoom(null);
     setPrivateState(null);
     setPlayerId(null);
-  }, [emitWithAck]);
+  }, [emitWithAck, clearDelayedSounds]);
 
   const addBot = useCallback(() => emitWithAck('room:add_bot'), [emitWithAck]);
   const kickPlayer = useCallback(
@@ -304,7 +388,7 @@ export function GameProvider({ children }) {
     async (payload) => {
       const res = await emitWithAck('night:action', payload);
       if (res?.ok) {
-        playSound(res.logEntry ? 'itLog' : 'action', mutedRef.current);
+        soundManager.play(res.logEntry ? 'itLog' : 'action');
       }
       return res;
     },
@@ -313,14 +397,14 @@ export function GameProvider({ children }) {
 
   const markReadyForMorning = useCallback(async () => {
     const res = await emitWithAck('night:ready');
-    if (res?.ok) playSound('action', mutedRef.current);
+    if (res?.ok) soundManager.play('action');
     return res;
   }, [emitWithAck]);
 
   const saveStickyNote = useCallback(
     async (payload) => {
       const res = await emitWithAck('note:save', payload);
-      if (res?.ok) playSound('sticky', mutedRef.current);
+      if (res?.ok) soundManager.play('sticky');
       return res;
     },
     [emitWithAck]
@@ -329,7 +413,7 @@ export function GameProvider({ children }) {
   const voteAlumniClue = useCallback(
     async (clueId) => {
       const res = await emitWithAck('alumni:vote_clue', { clueId });
-      if (res?.ok) playSound('action', mutedRef.current);
+      if (res?.ok) soundManager.play('action');
       return res;
     },
     [emitWithAck]
@@ -343,7 +427,7 @@ export function GameProvider({ children }) {
   const submitDayVote = useCallback(
     async (targetId) => {
       const res = await emitWithAck('day:vote', { targetId });
-      if (res?.ok) playSound('vote', mutedRef.current);
+      if (res?.ok) soundManager.play('vote');
       return res;
     },
     [emitWithAck]
@@ -353,6 +437,11 @@ export function GameProvider({ children }) {
     (channel, text) => emitWithAck('chat:send', { channel, text }),
     [emitWithAck]
   );
+
+  const toggleMute = useCallback(() => soundManager.toggleMute(), []);
+  const toggleBgmMute = useCallback(() => soundManager.toggleBgmMute(), []);
+  const setSfxVolume = useCallback((v) => soundManager.setSfxVolume(v), []);
+  const setBgmVolume = useCallback((v) => soundManager.setBgmVolume(v), []);
 
   const me = useMemo(() => {
     if (!room || !playerId) return null;
@@ -372,8 +461,12 @@ export function GameProvider({ children }) {
     secondsLeft,
     toasts,
     ccBanner,
-    muted,
-    setMuted,
+    muted: audioState.isMuted,
+    audioState,
+    toggleMute,
+    toggleBgmMute,
+    setSfxVolume,
+    setBgmVolume,
     pushToast,
     createRoom,
     joinRoom,
