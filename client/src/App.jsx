@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { GameProvider, useGame } from './context/GameContext';
 import TopWorkspaceBar from './components/layout/TopWorkspaceBar';
 import RoleGuideModal from './components/layout/RoleGuideModal';
 import LoadingSplash from './components/layout/LoadingSplash';
 import ConfirmLeaveModal from './components/layout/ConfirmLeaveModal';
+import OfficeSceneBackdrop from './components/layout/OfficeSceneBackdrop';
+import SmoothModalPresence from './components/layout/SmoothModalPresence';
 import LandingScreen from './components/screens/LandingScreen';
 import LobbyScreen from './components/screens/LobbyScreen';
 import RoleRevealModal from './components/screens/RoleRevealModal';
@@ -53,6 +55,12 @@ function AppShell() {
   const [guideOpen, setGuideOpen] = useState(false);
   const [leaveModalOpen, setLeaveModalOpen] = useState(false);
   const [booting, setBooting] = useState(true);
+
+  // Cache last modal payloads so fade-out transitions never flicker empty content
+  const lastReportRef = useRef(null);
+  const lastWordsRef = useRef(null);
+  if (room?.morningReport) lastReportRef.current = room.morningReport;
+  if (room?.lastWordsState) lastWordsRef.current = room.lastWordsState;
 
   const isMidGame = Boolean(
     room && room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER'
@@ -115,52 +123,57 @@ function AppShell() {
         <LandingScreen onOpenGuide={() => setGuideOpen(true)} />
       ) : (
         <div
-          className={`min-h-screen transition-all duration-700 ${
-            isNight
-              ? 'bg-office-night-scene text-slate-100'
-              : 'bg-office-day-scene text-slate-900'
+          className={`min-h-screen relative transition-colors duration-700 ease-in-out ${
+            isNight ? 'text-slate-100' : 'text-slate-900'
           }`}
         >
-          <TopWorkspaceBar
-            onOpenGuide={() => setGuideOpen(true)}
-            onRequestLeave={() => setLeaveModalOpen(true)}
-          />
+          {/* GPU-Composited 60fps Day/Night Crossfade Office Background */}
+          <OfficeSceneBackdrop isNight={isNight} />
 
-          {room.phase === 'LOBBY' && <LobbyScreen />}
+          {/* Main Foreground Content Layer */}
+          <div className="relative z-10 min-h-screen flex flex-col">
+            <TopWorkspaceBar
+              onOpenGuide={() => setGuideOpen(true)}
+              onRequestLeave={() => setLeaveModalOpen(true)}
+            />
 
-          {(room.phase === 'ROLE_REVEAL' ||
-            room.phase === 'JAM_LEMBUR' ||
-            room.phase === 'EMAIL_BLAST' ||
-            room.phase === 'RAPAT_EVALUASI' ||
-            room.phase === 'LAST_WORDS') && <GameWorkspace />}
+            {room.phase === 'LOBBY' && <LobbyScreen />}
 
-          {room.phase === 'GAME_OVER' && (
-            <GameOverScreen onRequestLeave={() => setLeaveModalOpen(true)} />
-          )}
+            {(room.phase === 'ROLE_REVEAL' ||
+              room.phase === 'JAM_LEMBUR' ||
+              room.phase === 'EMAIL_BLAST' ||
+              room.phase === 'RAPAT_EVALUASI' ||
+              room.phase === 'LAST_WORDS') && <GameWorkspace />}
 
-          {room.phase === 'ROLE_REVEAL' && (
+            {room.phase === 'GAME_OVER' && (
+              <GameOverScreen onRequestLeave={() => setLeaveModalOpen(true)} />
+            )}
+          </div>
+
+          {/* Smooth Fade-In / Fade-Out Timed Overlays */}
+          <SmoothModalPresence show={room.phase === 'ROLE_REVEAL'} duration={350}>
             <RoleRevealModal privateState={privateState} secondsLeft={secondsLeft} />
-          )}
+          </SmoothModalPresence>
 
-          {room.phase === 'EMAIL_BLAST' && (
+          <SmoothModalPresence show={room.phase === 'EMAIL_BLAST'} duration={350}>
             <EmailBlastModal
-              report={room.morningReport}
+              report={room.morningReport || lastReportRef.current}
               players={room.players}
               secondsLeft={secondsLeft}
               totalSeconds={room.phaseDuration || 8}
             />
-          )}
+          </SmoothModalPresence>
 
-          {room.phase === 'LAST_WORDS' && (
+          <SmoothModalPresence show={room.phase === 'LAST_WORDS'} duration={350}>
             <LastWordsModal
-              lastWordsState={room.lastWordsState}
+              lastWordsState={room.lastWordsState || lastWordsRef.current}
               meId={me?.id || playerId}
               secondsLeft={secondsLeft}
               totalSeconds={room.phaseDuration || 10}
               onSubmitLastWords={submitLastWords}
               onReact={sendReaction}
             />
-          )}
+          </SmoothModalPresence>
         </div>
       )}
     </>

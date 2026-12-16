@@ -79,7 +79,7 @@ export default function EmployeeIdCard({
 
         {/* Horizontal Card Shell */}
         <div
-          className={`relative rounded-xl border-2 overflow-hidden flex flex-col flex-1 transition-all duration-200 ${
+          className={`relative rounded-xl border-2 overflow-hidden flex flex-col flex-1 transition-colors duration-700 ease-in-out ${
             isNight
               ? isSelectedForNight
                 ? 'bg-slate-900/95 border-red-500 ring-1 ring-red-500/50 shadow-md shadow-red-950/50'

@@ -184,7 +184,7 @@ export default function GameWorkspace() {
 
           {/* Office Bulletin Board (stretches cleanly to bottom!) */}
           <div
-            className={`rounded-2xl border p-3.5 space-y-2.5 flex-1 min-h-0 overflow-y-auto backdrop-blur-md shadow-md ${
+            className={`rounded-2xl border p-3.5 space-y-2.5 flex-1 min-h-0 overflow-y-auto backdrop-blur-md shadow-md transition-colors duration-700 ease-in-out ${
               isNight
                 ? 'bg-slate-950/80 border-slate-800/90 text-slate-100'
                 : 'bg-white/90 border-white/80 text-slate-900'
@@ -291,7 +291,7 @@ export default function GameWorkspace() {
 
           {/* Alumni Controls when Eliminated */}
           {!isAlive && (
-            <div className="shrink-0">
+            <div className="shrink-0 animate-panel-enter">
               <AlumniPanel
                 room={room}
                 privateState={privateState}
@@ -302,7 +302,7 @@ export default function GameWorkspace() {
 
           {/* Night Role Action Panel */}
           {isNight && isAlive && (
-            <div className="shrink-0">
+            <div className="shrink-0 animate-panel-enter">
               <NightActionPanel
                 room={room}
                 privateState={privateState}
@@ -316,7 +316,7 @@ export default function GameWorkspace() {
 
           {/* Compact Day Voting Strip above Wide Chat */}
           {room.phase === 'RAPAT_EVALUASI' && isAlive && (
-            <div className="rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 shadow-md px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 shadow-md px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 animate-panel-enter">
               <div className="flex items-center gap-2">
                 <span className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
                   <Gavel className="w-4 h-4" />
@@ -356,7 +356,7 @@ export default function GameWorkspace() {
 
           {/* Zoom/Meet Style Quick Meeting Reactions Bar during RAPAT_EVALUASI */}
           {room.phase === 'RAPAT_EVALUASI' && (
-            <div className="flex justify-center shrink-0">
+            <div className="flex justify-center shrink-0 animate-panel-enter">
               <ReactionBar onReact={sendReaction} />
             </div>
           )}
@@ -364,7 +364,7 @@ export default function GameWorkspace() {
 
         {/* RIGHT COLUMN (4 cols — FAR RIGHT!): Full-Height Equal-Size Meja Karyawan */}
         <aside
-          className={`lg:col-span-4 flex flex-col lg:h-full min-h-0 rounded-2xl border p-3 backdrop-blur-md shadow-md ${
+          className={`lg:col-span-4 flex flex-col lg:h-full min-h-0 rounded-2xl border p-3 backdrop-blur-md shadow-md transition-colors duration-700 ease-in-out ${
             isNight
               ? 'bg-slate-950/80 border-slate-800/90'
               : 'bg-white/85 border-white/80'
@@ -431,7 +431,7 @@ export default function GameWorkspace() {
 
       {/* Mobile Bottom Navigation Bar */}
       <nav
-        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-md px-3 py-2 grid grid-cols-3 gap-2 ${
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-md px-3 py-2 grid grid-cols-3 gap-2 transition-colors duration-700 ease-in-out ${
           isNight
             ? 'bg-slate-950/95 border-slate-800 text-slate-300'
             : 'bg-white/95 border-slate-200 text-slate-600'

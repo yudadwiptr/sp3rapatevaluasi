@@ -96,7 +96,7 @@ export default function ChatPanel({ fullHeight = false }) {
 
   return (
     <div
-      className={`flex flex-col rounded-2xl border overflow-hidden transition-colors backdrop-blur-md shadow-md ${
+      className={`flex flex-col rounded-2xl border overflow-hidden transition-colors duration-700 ease-in-out backdrop-blur-md shadow-md ${
         fullHeight
           ? 'h-[62vh] lg:h-full min-h-0 flex-1'
           : 'h-[420px] lg:h-[520px]'
@@ -108,7 +108,7 @@ export default function ChatPanel({ fullHeight = false }) {
     >
       {/* Slack-style Channel Tabs */}
       <div
-        className={`flex items-center justify-between gap-2 px-3 py-2 border-b shrink-0 ${
+        className={`flex items-center justify-between gap-2 px-3 py-2 border-b shrink-0 transition-colors duration-700 ease-in-out ${
           isNight ? 'border-slate-800 bg-slate-950/70' : 'border-slate-100 bg-slate-50'
         }`}
       >
@@ -270,7 +270,7 @@ export default function ChatPanel({ fullHeight = false }) {
       {/* Input Form + Optional 1x Surat Kaleng Toggle */}
       <form
         onSubmit={handleSubmit}
-        className={`p-3 border-t shrink-0 space-y-2 ${
+        className={`p-3 border-t shrink-0 space-y-2 transition-colors duration-700 ease-in-out ${
           anonMode
             ? 'border-amber-400 bg-amber-50/90'
             : isNight

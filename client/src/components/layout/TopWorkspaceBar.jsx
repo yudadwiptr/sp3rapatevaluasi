@@ -72,7 +72,7 @@ export default function TopWorkspaceBar({ onOpenGuide, onRequestLeave }) {
 
   return (
     <header
-      className={`sticky top-0 z-30 border-b backdrop-blur-md transition-colors duration-500 ${
+      className={`sticky top-0 z-30 border-b backdrop-blur-md transition-colors duration-700 ease-in-out ${
         isNight
           ? 'bg-slate-950/90 border-red-900/50 text-slate-100'
           : 'bg-white/90 border-slate-200 text-slate-900'
@@ -322,7 +322,7 @@ export default function TopWorkspaceBar({ onOpenGuide, onRequestLeave }) {
       {/* Active Random Office Event Banner */}
       {room.activeEvent && room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER' && (
         <div
-          className={`px-3 py-1.5 text-xs font-bold flex items-center justify-center gap-2 text-center border-t ${
+          className={`px-3 py-1.5 text-xs font-bold flex items-center justify-center gap-2 text-center border-t animate-panel-enter ${
             room.activeEvent.type === 'SERVER_DOWN'
               ? 'bg-red-600 text-white border-red-700'
               : room.activeEvent.type === 'SIDAK_DIREKSI'

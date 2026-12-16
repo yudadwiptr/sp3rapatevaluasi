@@ -12,7 +12,7 @@ export default function MyRoleCard({ privateState, isNight }) {
 
   return (
     <div
-      className={`rounded-2xl border overflow-hidden transition-colors backdrop-blur-md shadow-md ${
+      className={`rounded-2xl border overflow-hidden transition-colors duration-700 ease-in-out backdrop-blur-md shadow-md ${
         isNight
           ? 'bg-slate-950/82 border-slate-800/90 text-slate-100'
           : 'bg-white/90 border-white/80 text-slate-900'
@@ -20,7 +20,7 @@ export default function MyRoleCard({ privateState, isNight }) {
     >
       {/* Header */}
       <div
-        className={`px-3 py-2 flex items-center justify-between border-b ${
+        className={`px-3 py-2 flex items-center justify-between border-b transition-colors duration-700 ease-in-out ${
           isNight ? 'border-slate-800 bg-slate-950/60' : 'border-slate-100 bg-slate-50'
         }`}
       >

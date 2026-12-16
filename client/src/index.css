@@ -120,6 +120,53 @@
   animation: floatUpReaction 2.9s cubic-bezier(0.22, 0.8, 0.32, 1) forwards;
 }
 
+@keyframes dawnSweep {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes duskSweep {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes panelFadeSlide {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-dawn-sweep {
+  animation: dawnSweep 0.95s ease-in-out forwards;
+}
+
+.animate-dusk-sweep {
+  animation: duskSweep 0.95s ease-in-out forwards;
+}
+
+.animate-panel-enter {
+  animation: panelFadeSlide 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .animate-float-gentle {
   animation: floatGentle 2.6s ease-in-out infinite;
 }

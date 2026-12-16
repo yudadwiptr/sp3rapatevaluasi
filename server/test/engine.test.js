@@ -213,8 +213,8 @@ function runTests() {
     const ccSpam = engine.triggerCcKeBos(room, voters[0].id, jester.id);
     assert.equal(ccSpam.ok, false, 'CC ke Bos cooldown should prevent spam');
 
-    // Vote out Incar Pesangon -> immediate solo win!
-    for (const v of voters.slice(0, 4)) {
+    // Vote out Incar Pesangon -> enters LAST_WORDS then immediate solo win!
+    for (const v of voters) {
       assert.equal(engine.submitDayVote(room, v.id, jester.id).ok, true);
     }
     assert.equal(engine.submitDayVote(room, jester.id, 'SKIP').ok, true);
