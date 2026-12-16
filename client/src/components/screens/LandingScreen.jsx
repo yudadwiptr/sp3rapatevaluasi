@@ -53,7 +53,7 @@ export default function LandingScreen({ onOpenGuide }) {
   };
 
   return (
-    <div className="min-h-screen bg-office-day text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-office-landing-scene text-slate-900 flex flex-col">
       {/* Top Header */}
       <div className="border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
@@ -103,7 +103,7 @@ export default function LandingScreen({ onOpenGuide }) {
             alt="Bukan Penjilat - Office Sabotase Party Game"
             className="w-full max-w-[390px] sm:max-w-[450px] drop-shadow-lg select-none"
           />
-          <p className="text-sm sm:text-base text-slate-600 font-medium max-w-md leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-800 font-semibold max-w-md leading-relaxed bg-white/75 backdrop-blur-sm px-4 py-2.5 rounded-2xl border border-white/80 shadow-sm">
             Game social deduction multiplayer bertema <strong>budak korporat & sabotase kantor</strong>.
             Buktikan kamu <strong>Bukan Penjilat</strong> saat Rapat Evaluasi sebelum seluruh tim
             tumbang burnout di Jam Lembur!

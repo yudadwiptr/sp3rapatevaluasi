@@ -19,6 +19,17 @@
   background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
 }
 
+/* Landing & Splash Office Scene (landing.jpg) */
+.bg-office-landing-scene {
+  background-color: #f1f5f9;
+  background-image:
+    linear-gradient(180deg, rgba(248, 250, 252, 0.54) 0%, rgba(241, 245, 249, 0.66) 100%),
+    url('/assets/bg/landing.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
 /* In-Game Day Office Scene (siang.jpg) */
 .bg-office-day-scene {
   background-color: #e2e8f0;

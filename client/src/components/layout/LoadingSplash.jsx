@@ -42,7 +42,7 @@ export default function LoadingSplash({ visible }) {
 
   return (
     <div
-      className={`fixed inset-0 z-[80] bg-office-day flex flex-col items-center justify-center p-6 transition-opacity duration-300 ${
+      className={`fixed inset-0 z-[80] bg-office-landing-scene flex flex-col items-center justify-center p-6 transition-opacity duration-300 ${
         visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
     >
