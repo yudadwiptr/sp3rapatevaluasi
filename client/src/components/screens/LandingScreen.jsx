@@ -1,0 +1,293 @@
+import React, { useState } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  Briefcase,
+  Building2,
+  DoorOpen,
+  ExternalLink,
+  PlusCircle,
+  Sparkles,
+  Users,
+} from 'lucide-react';
+import { useGame } from '../../context/GameContext';
+import { DEPARTMENTS, EMPLOYEE_AVATARS } from '../../lib/rolesMeta';
+import { loadProfile, saveProfile } from '../../lib/storage';
+import EmployeeAvatar from '../cards/EmployeeAvatar';
+
+export default function LandingScreen({ onOpenGuide }) {
+  const { createRoom, joinRoom, connected, reconnecting } = useGame();
+  const savedProfile = loadProfile();
+
+  const [mode, setMode] = useState('create'); // 'create' | 'join'
+  const [playerName, setPlayerName] = useState(savedProfile?.playerName || '');
+  const [roomCode, setRoomCode] = useState('');
+  const [avatarId, setAvatarId] = useState(savedProfile?.avatarId || 1);
+  const [department, setDepartment] = useState(savedProfile?.department || DEPARTMENTS[0]);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!playerName.trim() || submitting) return;
+    setSubmitting(true);
+    saveProfile({ playerName: playerName.trim(), avatarId, department });
+
+    if (mode === 'create') {
+      await createRoom({ playerName: playerName.trim(), avatarId, department });
+    } else {
+      await joinRoom({
+        roomCode: roomCode.trim().toUpperCase(),
+        playerName: playerName.trim(),
+        avatarId,
+        department,
+      });
+    }
+    setSubmitting(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-office-day text-slate-900 flex flex-col">
+      {/* Top Header */}
+      <div className="border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/assets/ui/favicon.png"
+              alt="SP3 Icon"
+              className="w-8 h-8 rounded-lg shadow-sm"
+            />
+            <span className="font-extrabold text-sm tracking-tight text-slate-900">
+              Office Sabotase Game Party
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span
+              className={`hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full border ${
+                connected
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : 'bg-amber-50 text-amber-700 border-amber-200'
+              }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  connected ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'
+                }`}
+              />
+              {reconnecting ? 'Menyambung sesi...' : connected ? 'Server Online' : 'Menghubungkan...'}
+            </span>
+            <button
+              type="button"
+              onClick={onOpenGuide}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition-colors"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              Panduan Role
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Hero & Portal Card */}
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-9 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        {/* Left: Brand Hero */}
+        <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
+          <img
+            src="/assets/ui/logo-main.png"
+            alt="SP3: Rapat Evaluasi - Office Sabotase Game Party"
+            className="w-full max-w-[380px] sm:max-w-[430px] drop-shadow-md select-none"
+          />
+          <p className="text-sm sm:text-base text-slate-600 font-medium max-w-md leading-relaxed">
+            Game social deduction multiplayer bertema <strong>budak korporat & sabotase kantor</strong>.
+            Bongkar siapa <strong>Penjilat</strong> saat Rapat Evaluasi sebelum seluruh tim tumbang
+            burnout di Jam Lembur!
+          </p>
+
+          <div className="flex flex-wrap justify-center lg:justify-start gap-2 pt-1">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm">
+              <Users className="w-3.5 h-3.5 text-indigo-600" /> 5–10 Karyawan + Bot Testing
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" /> 7 Role Unik + Event Kantor
+            </span>
+          </div>
+        </div>
+
+        {/* Right: Employee Badge Registration & Create/Join Card */}
+        <div className="lg:col-span-6">
+          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/70 overflow-hidden">
+            {/* Tabs */}
+            <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50 p-1.5 gap-1.5">
+              <button
+                type="button"
+                onClick={() => setMode('create')}
+                className={`flex items-center justify-center gap-1.5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold transition-all ${
+                  mode === 'create'
+                    ? 'bg-slate-900 text-white shadow'
+                    : 'text-slate-600 hover:bg-slate-200/60'
+                }`}
+              >
+                <PlusCircle className="w-4 h-4" />
+                Buat Ruangan
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('join')}
+                className={`flex items-center justify-center gap-1.5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold transition-all ${
+                  mode === 'join'
+                    ? 'bg-indigo-600 text-white shadow'
+                    : 'text-slate-600 hover:bg-slate-200/60'
+                }`}
+              >
+                <DoorOpen className="w-4 h-4" />
+                Gabung Ruangan
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
+              {/* Live Mini Employee ID Preview */}
+              <div className="flex items-center gap-4 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="w-16 h-16 rounded-xl overflow-hidden border-2 border-slate-300 shrink-0 shadow-sm">
+                  <EmployeeAvatar avatarId={avatarId} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] font-mono font-extrabold text-indigo-600 uppercase">
+                    PREVIEW ID CARD KARYAWAN
+                  </div>
+                  <div className="font-extrabold text-base text-slate-900 truncate">
+                    {playerName.trim() || 'Nama Karyawan'}
+                  </div>
+                  <div className="text-xs font-semibold text-slate-500 flex items-center gap-1">
+                    <Building2 className="w-3 h-3" /> Divisi {department}
+                  </div>
+                </div>
+              </div>
+
+              {/* Player Name */}
+              <div>
+                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                  Nama Karyawan (Tampil di ID Card)
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={20}
+                  value={playerName}
+                  onChange={(e) => setPlayerName(e.target.value)}
+                  placeholder="Contoh: Budi, Ani, Raka..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </div>
+
+              {/* Room Code if Join Mode */}
+              {mode === 'join' && (
+                <div>
+                  <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                    Kode Ruangan (4 Huruf)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={7}
+                    value={roomCode}
+                    onChange={(e) =>
+                      setRoomCode(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))
+                    }
+                    placeholder="Misal: A-B-C-D atau ABCD"
+                    className="w-full px-3.5 py-2.5 rounded-xl border-2 border-indigo-300 bg-indigo-50/40 font-mono text-base font-extrabold tracking-[0.25em] text-center uppercase text-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              )}
+
+              {/* Department Picker */}
+              <div>
+                <label className="block text-xs font-extrabold text-slate-700 mb-1.5 flex items-center gap-1">
+                  <Briefcase className="w-3.5 h-3.5 text-slate-500" /> Divisi Kantor
+                </label>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {DEPARTMENTS.map((dept) => (
+                    <button
+                      key={dept}
+                      type="button"
+                      onClick={() => setDepartment(dept)}
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition-colors truncate ${
+                        department === dept
+                          ? 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {dept}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Avatar Picker */}
+              <div>
+                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                  Pilih Foto ID Card
+                </label>
+                <div className="grid grid-cols-5 gap-2">
+                  {EMPLOYEE_AVATARS.map((av) => (
+                    <button
+                      key={av.id}
+                      type="button"
+                      onClick={() => setAvatarId(av.id)}
+                      className={`relative rounded-xl overflow-hidden border-2 aspect-square transition-all ${
+                        avatarId === av.id
+                          ? 'border-indigo-600 ring-2 ring-indigo-400/50 scale-105 shadow-sm'
+                          : 'border-slate-200 hover:border-slate-400 opacity-85 hover:opacity-100'
+                      }`}
+                    >
+                      <EmployeeAvatar avatarId={av.id} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Submit Button */}
+              <button
+                type="submit"
+                disabled={
+                  !connected ||
+                  !playerName.trim() ||
+                  (mode === 'join' && roomCode.replace(/[^A-Z0-9]/g, '').length < 4) ||
+                  submitting
+                }
+                className={`w-full py-3.5 rounded-2xl text-sm font-extrabold text-white shadow-lg flex items-center justify-center gap-2 transition-all disabled:opacity-45 ${
+                  mode === 'create'
+                    ? 'bg-slate-900 hover:bg-slate-800 shadow-slate-900/20'
+                    : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-600/25'
+                }`}
+              >
+                <span>
+                  {submitting
+                    ? 'Memproses...'
+                    : mode === 'create'
+                      ? 'Buka Ruang Rapat Baru'
+                      : 'Masuk Ruang Rapat'}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+          </div>
+        </div>
+      </main>
+
+      {/* Landing-Page-Only Credit Footer */}
+      <footer className="py-4 px-4 text-center border-t border-slate-200/70 bg-white/60 backdrop-blur-sm">
+        <p className="text-xs font-semibold text-slate-500 inline-flex items-center justify-center gap-1.5">
+          <span>Built by</span>
+          <a
+            href="https://yumastudio.digital/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-extrabold text-indigo-600 hover:text-indigo-800 underline decoration-indigo-300 underline-offset-2 transition-colors"
+          >
+            yumastudio.digital
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </p>
+      </footer>
+    </div>
+  );
+}

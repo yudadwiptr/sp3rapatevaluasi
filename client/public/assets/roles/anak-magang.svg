@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 322 331" width="322" height="331">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#C7F2E8"/>
+      <stop offset="65%" stop-color="#76C5B8"/>
+      <stop offset="100%" stop-color="#4A9A92"/>
+    </radialGradient>
+    <linearGradient id="shirtGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="vestGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="glassLens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="322" height="331" fill="url(#bgGrad)"/>
+
+  <!-- Subtle office bulletin board silhouette in back -->
+  <rect x="20" y="24" width="96" height="70" rx="6" fill="#3B807A" opacity="0.32" stroke="#1E293B" stroke-width="2" stroke-opacity="0.22"/>
+  <rect x="30" y="34" width="24" height="20" fill="#FDE047" opacity="0.5" transform="rotate(-4 42 44)"/>
+  <rect x="60" y="38" width="26" height="20" fill="#FCA5A5" opacity="0.48" transform="rotate(3 73 48)"/>
+  <rect x="42" y="60" width="32" height="18" fill="#BFDBFE" opacity="0.5"/>
+  <!-- Subtle office silhouette lines -->
+  <path d="M235 45 L302 45 M235 58 L292 58 M235 71 L298 71" stroke="#1E293B" stroke-width="3" stroke-linecap="round" opacity="0.16"/>
+
+  <!-- Character Body / Shoulders -->
+  <path d="M58 331 C60 258, 92 228, 161 228 C230 228, 262 258, 264 331 Z" fill="url(#shirtGrad)" stroke="#1E293B" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Blue Knit Vest -->
+  <path d="M98 236 L132 331 L190 331 L224 236 C204 228, 182 227, 161 258 C140 227, 118 228, 98 236 Z" fill="url(#vestGrad)" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Shirt Collar -->
+  <path d="M134 220 L161 258 L142 260 L124 234 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M188 220 L161 258 L180 260 L198 234 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Yellow Intern Lanyard -->
+  <path d="M142 232 L156 292 L166 292 L180 232" fill="none" stroke="#F59E0B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M142 232 L156 292 L166 292 L180 232" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+  <!-- Mini Intern Badge -->
+  <rect x="145" y="288" width="32" height="36" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+  <rect x="149" y="293" width="24" height="8" rx="2" fill="#F59E0B"/>
+  <line x1="151" y1="308" x2="171" y2="308" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+  <line x1="151" y1="316" x2="167" y2="316" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Neck -->
+  <rect x="144" y="194" width="34" height="36" rx="10" fill="#F5BA92" stroke="#1E293B" stroke-width="5"/>
+  <!-- Neck shadow -->
+  <path d="M146 206 Q161 217 176 206 L176 218 Q161 224 146 218 Z" fill="#E09B6F"/>
+
+  <!-- Ears -->
+  <ellipse cx="101" cy="144" rx="12" ry="16" fill="#F5BA92" stroke="#1E293B" stroke-width="5"/>
+  <ellipse cx="221" cy="144" rx="12" ry="16" fill="#F5BA92" stroke="#1E293B" stroke-width="5"/>
+
+  <!-- Head -->
+  <path d="M104 128 C104 80, 128 60, 161 60 C194 60, 218 80, 218 128 C218 176, 194 206, 161 206 C128 206, 104 176, 104 128 Z" fill="#FCD0B1" stroke="#1E293B" stroke-width="5.5"/>
+
+  <!-- Hair (Youthful tousled dark brown-black) -->
+  <path d="M98 134 C94 88, 114 48, 158 46 C198 44, 224 72, 224 122 C224 130, 220 135, 216 135 C212 110, 200 94, 186 92 C178 102, 164 106, 148 102 C142 94, 136 90, 128 94 C116 102, 108 116, 105 135 Z" fill="#2B2420" stroke="#1E293B" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Hair cowlick & highlight -->
+  <path d="M150 48 C154 32, 174 30, 180 46" fill="#2B2420" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+  <path d="M126 70 C142 58, 168 56, 188 64" fill="none" stroke="#52453F" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Eyebrows (Curious / eager) -->
+  <path d="M123 116 Q137 109 149 115" fill="none" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M173 113 Q186 104 200 112" fill="none" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Eyes -->
+  <ellipse cx="137" cy="136" rx="10" ry="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+  <circle cx="140" cy="137" r="5" fill="#1E293B"/>
+  <circle cx="142" cy="134" r="2" fill="#FFFFFF"/>
+
+  <ellipse cx="185" cy="136" rx="11" ry="13" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+  <circle cx="187" cy="137" r="5.5" fill="#1E293B"/>
+  <circle cx="189" cy="134" r="2.2" fill="#FFFFFF"/>
+
+  <!-- Cheek blush -->
+  <ellipse cx="122" cy="154" rx="8" ry="4.5" fill="#F87171" opacity="0.32"/>
+  <ellipse cx="200" cy="154" rx="8" ry="4.5" fill="#F87171" opacity="0.32"/>
+
+  <!-- Nose & Eager Smile -->
+  <path d="M161 140 L157 155 L165 156" fill="none" stroke="#1E293B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M144 172 Q161 184 179 171" fill="none" stroke="#1E293B" stroke-width="4.2" stroke-linecap="round"/>
+
+  <!-- Clipboard in Left Hand -->
+  <g transform="translate(26, 206) rotate(-10)">
+    <rect x="0" y="14" width="84" height="106" rx="7" fill="#B45309" stroke="#1E293B" stroke-width="5"/>
+    <rect x="8" y="24" width="68" height="86" rx="3" fill="#FEFCE8" stroke="#1E293B" stroke-width="3.5"/>
+    <rect x="25" y="6" width="34" height="16" rx="4" fill="#94A3B8" stroke="#1E293B" stroke-width="4"/>
+    <line x1="18" y1="42" x2="64" y2="42" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="18" y1="56" x2="58" y2="56" stroke="#64748B" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="18" y1="70" x2="62" y2="70" stroke="#64748B" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="26" cy="90" r="8" fill="#10B981" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="54" cy="90" r="8" fill="#EF4444" stroke="#1E293B" stroke-width="3"/>
+    <line x1="34" y1="90" x2="46" y2="90" stroke="#1E293B" stroke-width="3" stroke-dasharray="3 2"/>
+  </g>
+  <!-- Left Hand gripping clipboard -->
+  <path d="M74 274 C88 268, 102 276, 100 292 C98 304, 82 308, 70 300 Z" fill="#FCD0B1" stroke="#1E293B" stroke-width="4.5"/>
+
+  <!-- Magnifying Glass held up in Right Hand -->
+  <g transform="translate(208, 152) rotate(12)">
+    <!-- Handle -->
+    <rect x="34" y="62" width="16" height="58" rx="7" fill="#334155" stroke="#1E293B" stroke-width="5" transform="rotate(-14 42 90)"/>
+    <!-- Lens Rim -->
+    <circle cx="32" cy="32" r="34" fill="url(#glassLens)" stroke="#475569" stroke-width="10"/>
+    <circle cx="32" cy="32" r="38" fill="none" stroke="#1E293B" stroke-width="4.5"/>
+    <circle cx="32" cy="32" r="29" fill="none" stroke="#1E293B" stroke-width="3.5"/>
+    <!-- Glint -->
+    <path d="M16 20 Q24 11 36 14" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+  </g>
+  <!-- Right Hand holding handle -->
+  <path d="M222 254 C214 242, 224 228, 240 232 C254 236, 258 252, 248 264 C240 272, 226 266, 222 254 Z" fill="#FCD0B1" stroke="#1E293B" stroke-width="4.5"/>
+</svg>
