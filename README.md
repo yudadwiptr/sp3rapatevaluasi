@@ -1,6 +1,6 @@
-# SP3: Rapat Evaluasi 🏢🐺
+# Bukan Penjilat — Office Sabotase Party Game
 
-Game multiplayer social deduction real-time bertema budak korporat & sabotase kantor.
+Game multiplayer social deduction real-time bertema budak korporat & sabotase kantor. Built by [yumastudio.digital](https://yumastudio.digital/).
 
 ## Tech Stack
 - **Backend (`/server`):** Node.js, Express, Socket.io (CORS configured)

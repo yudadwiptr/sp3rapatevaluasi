@@ -25,10 +25,13 @@ export function GameProvider({ children }) {
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
 
-  const prevPhaseRef = useRef(null);
+  const playerIdRef = useRef(null);
+  playerIdRef.current = playerId;
+
   const ccTimeoutRef = useRef(null);
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
+  const lastTickSecRef = useRef(null);
 
   const pushToast = useCallback((message, type = 'info') => {
     const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
@@ -78,18 +81,42 @@ export function GameProvider({ children }) {
       }
       setRoom((prevRoom) => {
         const prevPhase = prevRoom?.phase;
-        if (prevPhase && prevPhase !== nextRoom.phase) {
-          if (nextRoom.phase === 'JAM_LEMBUR') playSound('night', mutedRef.current);
-          if (nextRoom.phase === 'EMAIL_BLAST') playSound('email', mutedRef.current);
-          if (nextRoom.phase === 'GAME_OVER') playSound('win', mutedRef.current);
+
+        // Player joined sound in Lobby
+        if (
+          prevRoom &&
+          prevRoom.phase === 'LOBBY' &&
+          nextRoom.phase === 'LOBBY' &&
+          nextRoom.players.length > prevRoom.players.length
+        ) {
+          playSound('join', mutedRef.current);
         }
+
+        // Phase transition sounds
+        if (prevPhase && prevPhase !== nextRoom.phase) {
+          if (nextRoom.phase === 'ROLE_REVEAL') playSound('roleReveal', mutedRef.current);
+          if (nextRoom.phase === 'JAM_LEMBUR') playSound('night', mutedRef.current);
+          if (nextRoom.phase === 'EMAIL_BLAST') {
+            playSound('email', mutedRef.current);
+            if (nextRoom.morningReport?.outcomeType === 'RESIGN') {
+              setTimeout(() => playSound('stamp', mutedRef.current), 360);
+            }
+          }
+          if (nextRoom.phase === 'RAPAT_EVALUASI') playSound('day', mutedRef.current);
+          if (nextRoom.phase === 'GAME_OVER') {
+            const didWin = nextRoom.gameOver?.winningPlayerIds?.includes(playerIdRef.current);
+            playSound(didWin ? 'win' : 'lose', mutedRef.current);
+          }
+        }
+
+        // Dramatic stamp thud on DI-SP3 verdict
         if (
           nextRoom.dayVerdict?.type === 'SP3' &&
           prevRoom?.dayVerdict?.eliminatedId !== nextRoom.dayVerdict.eliminatedId
         ) {
           playSound('stamp', mutedRef.current);
         }
-        prevPhaseRef.current = nextRoom.phase;
+
         return nextRoom;
       });
     };
@@ -102,6 +129,10 @@ export function GameProvider({ children }) {
     };
 
     const onChatMessage = (msg) => {
+      if (!msg.isSystem && msg.senderId !== playerIdRef.current) {
+        playSound('chat', mutedRef.current);
+      }
+
       if (msg.channel === 'public') {
         setRoom((prev) => {
           if (!prev) return prev;
@@ -173,21 +204,32 @@ export function GameProvider({ children }) {
     };
   }, [attemptReconnect, pushToast]);
 
-  // Synchronized countdown clock
+  // Synchronized countdown clock + subtle last-5s urgent tick sound
   useEffect(() => {
     if (!room?.phaseEndsAt) {
       setSecondsLeft(0);
+      lastTickSecRef.current = null;
       return undefined;
     }
     const tick = () => {
       const serverEstNow = Date.now() + clockOffsetMs;
       const diff = Math.max(0, Math.ceil((room.phaseEndsAt - serverEstNow) / 1000));
       setSecondsLeft(diff);
+
+      if (
+        (room.phase === 'JAM_LEMBUR' || room.phase === 'RAPAT_EVALUASI') &&
+        diff >= 1 &&
+        diff <= 5 &&
+        lastTickSecRef.current !== diff
+      ) {
+        lastTickSecRef.current = diff;
+        playSound('tick', mutedRef.current);
+      }
     };
     tick();
     const id = setInterval(tick, 250);
     return () => clearInterval(id);
-  }, [room?.phaseEndsAt, clockOffsetMs]);
+  }, [room?.phaseEndsAt, room?.phase, clockOffsetMs]);
 
   const emitWithAck = useCallback(
     (event, payload = {}) =>
@@ -206,6 +248,7 @@ export function GameProvider({ children }) {
     async ({ playerName, avatarId, department }) => {
       const res = await emitWithAck('room:create', { playerName, avatarId, department });
       if (res.ok) {
+        playSound('join', mutedRef.current);
         setPlayerId(res.playerId);
         saveSession({
           roomCode: res.roomCode,
@@ -227,6 +270,7 @@ export function GameProvider({ children }) {
         department,
       });
       if (res.ok) {
+        playSound('join', mutedRef.current);
         setPlayerId(res.playerId);
         saveSession({
           roomCode: res.roomCode,
@@ -255,27 +299,56 @@ export function GameProvider({ children }) {
   const startGame = useCallback(() => emitWithAck('game:start'), [emitWithAck]);
   const resetToLobby = useCallback(() => emitWithAck('game:reset'), [emitWithAck]);
   const rematchGame = useCallback(() => emitWithAck('game:rematch'), [emitWithAck]);
+
   const submitNightAction = useCallback(
-    (payload) => emitWithAck('night:action', payload),
+    async (payload) => {
+      const res = await emitWithAck('night:action', payload);
+      if (res?.ok) {
+        playSound(res.logEntry ? 'itLog' : 'action', mutedRef.current);
+      }
+      return res;
+    },
     [emitWithAck]
   );
-  const markReadyForMorning = useCallback(() => emitWithAck('night:ready'), [emitWithAck]);
+
+  const markReadyForMorning = useCallback(async () => {
+    const res = await emitWithAck('night:ready');
+    if (res?.ok) playSound('action', mutedRef.current);
+    return res;
+  }, [emitWithAck]);
+
   const saveStickyNote = useCallback(
-    (payload) => emitWithAck('note:save', payload),
+    async (payload) => {
+      const res = await emitWithAck('note:save', payload);
+      if (res?.ok) playSound('sticky', mutedRef.current);
+      return res;
+    },
     [emitWithAck]
   );
+
   const voteAlumniClue = useCallback(
-    (clueId) => emitWithAck('alumni:vote_clue', { clueId }),
+    async (clueId) => {
+      const res = await emitWithAck('alumni:vote_clue', { clueId });
+      if (res?.ok) playSound('action', mutedRef.current);
+      return res;
+    },
     [emitWithAck]
   );
+
   const triggerCcKeBos = useCallback(
     (targetId) => emitWithAck('day:cc_bos', { targetId }),
     [emitWithAck]
   );
+
   const submitDayVote = useCallback(
-    (targetId) => emitWithAck('day:vote', { targetId }),
+    async (targetId) => {
+      const res = await emitWithAck('day:vote', { targetId });
+      if (res?.ok) playSound('vote', mutedRef.current);
+      return res;
+    },
     [emitWithAck]
   );
+
   const sendChat = useCallback(
     (channel, text) => emitWithAck('chat:send', { channel, text }),
     [emitWithAck]

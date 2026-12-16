@@ -57,7 +57,7 @@ export default function LandingScreen({ onOpenGuide }) {
               className="w-8 h-8 rounded-lg shadow-sm"
             />
             <span className="font-extrabold text-sm tracking-tight text-slate-900">
-              Office Sabotase Game Party
+              Bukan Penjilat • Office Sabotase Party Game
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -92,14 +92,14 @@ export default function LandingScreen({ onOpenGuide }) {
         {/* Left: Brand Hero */}
         <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
           <img
-            src="/assets/ui/logo-main.png"
-            alt="SP3: Rapat Evaluasi - Office Sabotase Game Party"
-            className="w-full max-w-[380px] sm:max-w-[430px] drop-shadow-md select-none"
+            src="/assets/ui/logo-bukan-penjilat.png"
+            alt="Bukan Penjilat - Office Sabotase Party Game"
+            className="w-full max-w-[390px] sm:max-w-[450px] drop-shadow-lg select-none"
           />
           <p className="text-sm sm:text-base text-slate-600 font-medium max-w-md leading-relaxed">
             Game social deduction multiplayer bertema <strong>budak korporat & sabotase kantor</strong>.
-            Bongkar siapa <strong>Penjilat</strong> saat Rapat Evaluasi sebelum seluruh tim tumbang
-            burnout di Jam Lembur!
+            Buktikan kamu <strong>Bukan Penjilat</strong> saat Rapat Evaluasi sebelum seluruh tim
+            tumbang burnout di Jam Lembur!
           </p>
 
           <div className="flex flex-wrap justify-center lg:justify-start gap-2 pt-1">

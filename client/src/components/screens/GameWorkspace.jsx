@@ -36,7 +36,7 @@ export default function GameWorkspace() {
     submitDayVote,
   } = useGame();
 
-  const [mobileTab, setMobileTab] = useState('board'); // 'board' | 'role' | 'chat'
+  const [mobileTab, setMobileTab] = useState('chat'); // 'chat' | 'board' | 'role'
   const [stickyTarget, setStickyTarget] = useState(null);
   const [magangDraft, setMagangDraft] = useState([]);
 
@@ -67,6 +67,7 @@ export default function GameWorkspace() {
   const aliveCount = room.players.filter((p) => p.status === 'ALIVE').length;
   const votedCount = room.players.filter((p) => p.status === 'ALIVE' && p.hasVotedDay).length;
   const skipVoteCount = room.voteCounts?.SKIP || 0;
+  const hasEventBar = Boolean(room.activeEvent && room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER');
 
   const getNightCardProps = (target) => {
     if (!isNight || !isAlive || target.status !== 'ALIVE') return {};
@@ -75,7 +76,7 @@ export default function GameWorkspace() {
       if (penjilatPartnerSet.has(target.id) || target.id === me.id) return {};
       const selected = privateState?.nightActionSelection?.targetId === target.id;
       return {
-        nightActionLabel: selected ? 'Target Terpilih' : 'Sabotase',
+        nightActionLabel: selected ? 'Terpilih' : 'Sabotase',
         nightActionIcon: 'sabotage',
         isSelectedForNight: selected,
         onNightSelect: (tid) => submitNightAction({ targetId: tid }),
@@ -87,7 +88,7 @@ export default function GameWorkspace() {
       const submitted = privateState?.nightActionSubmitted;
       const selected = privateState?.nightActionSelection?.targetId === target.id;
       return {
-        nightActionLabel: selected ? 'Log Dicek' : submitted ? 'Selesai' : 'Cek Log IT',
+        nightActionLabel: selected ? 'Log Dicek' : submitted ? 'Selesai' : 'Cek Log',
         nightActionIcon: 'it',
         isSelectedForNight: selected,
         nightActionDisabled: submitted,
@@ -100,10 +101,10 @@ export default function GameWorkspace() {
       const selected = privateState?.nightActionSelection?.targetId === target.id;
       return {
         nightActionLabel: blockedRepeat
-          ? 'Baru di-Backup'
+          ? 'Baru Backup'
           : selected
             ? 'Di-Backup'
-            : 'Backup Aman',
+            : 'Backup',
         nightActionIcon: 'mentor',
         isSelectedForNight: selected,
         nightActionDisabled: blockedRepeat,
@@ -131,7 +132,7 @@ export default function GameWorkspace() {
       return {
         nightActionLabel: submitted
           ? isSelected
-            ? 'Dibandingkan'
+            ? 'Dicek'
             : 'Selesai'
           : isSelected
             ? 'Terpilih'
@@ -152,46 +153,27 @@ export default function GameWorkspace() {
   };
 
   return (
-    <div className="max-w-[1440px] mx-auto px-3 sm:px-4 py-3 pb-24 lg:pb-4 space-y-3">
-      {/* Live "CC ke Bos" Real-time Dramatic Banner */}
-      {ccBanner && (
-        <div className="rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white px-4 py-2.5 shadow-xl shadow-red-600/30 flex items-center justify-center gap-2.5 animate-slide-down">
-          <span className="p-1.5 rounded-xl bg-white/20">
-            <Megaphone className="w-4 h-4 animate-bounce" />
-          </span>
-          <div className="text-sm font-black tracking-tight text-center">
-            CC KE BOS! {ccBanner.message}
-          </div>
-        </div>
-      )}
-
-      {/* Dramatic SP3 Day Verdict Banner */}
-      {room.dayVerdict && (
-        <div
-          className={`rounded-2xl px-4 py-3 border-2 shadow-lg flex items-center justify-center gap-2.5 text-center animate-slide-down ${
-            room.dayVerdict.type === 'SP3'
-              ? 'bg-red-50 border-red-500 text-red-950'
-              : 'bg-slate-100 border-slate-300 text-slate-900'
-          }`}
-        >
-          <Gavel className="w-5 h-5 text-red-600 shrink-0" />
-          <span className="text-sm sm:text-base font-black">{room.dayVerdict.message}</span>
-        </div>
-      )}
-
-      {/* Main 3-Column Corporate Workspace (Wider Center for 4-Col Zero-Scroll Cards) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-        {/* LEFT COLUMN: Private Role + Office Bulletin Board */}
+    <div
+      className={`max-w-[1440px] mx-auto px-3 sm:px-4 py-3 pb-20 lg:pb-3 ${
+        hasEventBar
+          ? 'lg:h-[calc(100vh-5.6rem)]'
+          : 'lg:h-[calc(100vh-3.5rem)]'
+      } lg:overflow-hidden flex flex-col`}
+    >
+      {/* Zero-scroll Desktop 3-Column Workspace:
+          LEFT = Role & Papan | CENTER (WIDE!) = Rapat Chat Focus | RIGHT = Neat 2-Col Meja Karyawan */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 flex-1 min-h-0">
+        {/* LEFT COLUMN (3 cols): Private Role + Papan Pengumuman */}
         <aside
-          className={`lg:col-span-3 xl:col-span-3 space-y-3 ${
-            mobileTab === 'role' ? 'block' : 'hidden lg:block'
+          className={`lg:col-span-3 flex flex-col gap-3 lg:h-full lg:overflow-y-auto lg:pr-0.5 ${
+            mobileTab === 'role' ? 'flex' : 'hidden lg:flex'
           }`}
         >
           <MyRoleCard privateState={privateState} isNight={isNight} />
 
           {/* Office Bulletin Board */}
           <div
-            className={`rounded-2xl border p-3 space-y-2.5 ${
+            className={`rounded-2xl border p-3 space-y-2.5 shrink-0 ${
               isNight
                 ? 'bg-slate-900/90 border-slate-800 text-slate-100'
                 : 'bg-white border-slate-200 text-slate-900 shadow-sm'
@@ -248,7 +230,7 @@ export default function GameWorkspace() {
                   Log CC ke Bos Terakhir
                 </div>
                 {room.ccHistory
-                  .slice(-3)
+                  .slice(-4)
                   .reverse()
                   .map((cc) => (
                     <div
@@ -266,43 +248,74 @@ export default function GameWorkspace() {
           </div>
         </aside>
 
-        {/* CENTER COLUMN: Compact Action Bar + 4-Col Employee ID Card Grid */}
+        {/* CENTER COLUMN (5 cols — WIDE!): Action Header + Hero Meeting Chat */}
         <section
-          className={`lg:col-span-6 xl:col-span-6 space-y-3 ${
-            mobileTab === 'board' ? 'block' : 'hidden lg:block'
+          className={`lg:col-span-5 flex flex-col gap-2.5 lg:h-full min-h-0 ${
+            mobileTab === 'chat' ? 'flex' : 'hidden lg:flex'
           }`}
         >
+          {/* Live CC ke Bos Banner */}
+          {ccBanner && (
+            <div className="rounded-xl bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white px-3.5 py-2 shadow-lg shadow-red-600/25 flex items-center justify-center gap-2 shrink-0 animate-slide-down">
+              <Megaphone className="w-4 h-4 animate-bounce shrink-0" />
+              <div className="text-xs sm:text-sm font-black tracking-tight truncate">
+                CC KE BOS! {ccBanner.message}
+              </div>
+            </div>
+          )}
+
+          {/* SP3 Verdict Banner */}
+          {room.dayVerdict && (
+            <div
+              className={`rounded-xl px-3.5 py-2.5 border-2 shadow flex items-center justify-center gap-2 text-center shrink-0 animate-slide-down ${
+                room.dayVerdict.type === 'SP3'
+                  ? 'bg-red-50 border-red-500 text-red-950'
+                  : 'bg-slate-100 border-slate-300 text-slate-900'
+              }`}
+            >
+              <Gavel className="w-4 h-4 text-red-600 shrink-0" />
+              <span className="text-xs sm:text-sm font-black">{room.dayVerdict.message}</span>
+            </div>
+          )}
+
+          {/* Alumni Controls when Eliminated */}
           {!isAlive && (
-            <AlumniPanel
-              room={room}
-              privateState={privateState}
-              onVoteClue={voteAlumniClue}
-            />
+            <div className="shrink-0">
+              <AlumniPanel
+                room={room}
+                privateState={privateState}
+                onVoteClue={voteAlumniClue}
+              />
+            </div>
           )}
 
+          {/* Night Role Action Panel */}
           {isNight && isAlive && (
-            <NightActionPanel
-              room={room}
-              privateState={privateState}
-              magangDraft={magangDraft}
-              onConfirmMagang={handleConfirmMagang}
-              onClearMagang={() => setMagangDraft([])}
-              onMarkReady={markReadyForMorning}
-            />
+            <div className="shrink-0">
+              <NightActionPanel
+                room={room}
+                privateState={privateState}
+                magangDraft={magangDraft}
+                onConfirmMagang={handleConfirmMagang}
+                onClearMagang={() => setMagangDraft([])}
+                onMarkReady={markReadyForMorning}
+              />
+            </div>
           )}
 
+          {/* Compact Day Voting Strip above Wide Chat */}
           {room.phase === 'RAPAT_EVALUASI' && isAlive && (
-            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2">
-                <span className="p-1.5 rounded-xl bg-indigo-50 text-indigo-600">
+                <span className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
                   <Gavel className="w-4 h-4" />
                 </span>
                 <div>
                   <div className="text-xs font-extrabold text-slate-900">
-                    Voting SP3 Rapat Evaluasi ({votedCount}/{aliveCount} suara)
+                    Voting SP3 ({votedCount}/{aliveCount} suara)
                   </div>
-                  <div className="text-[11px] font-semibold text-slate-500">
-                    Pilih karyawan untuk di-SP3, atau tekan <strong>CC Bos</strong>!
+                  <div className="text-[10px] font-semibold text-slate-500">
+                    Bahas di chat, lalu pilih target di <strong>Meja Karyawan</strong> kanan!
                   </div>
                 </div>
               </div>
@@ -310,7 +323,7 @@ export default function GameWorkspace() {
               <button
                 type="button"
                 onClick={() => submitDayVote('SKIP')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border transition-colors ${
                   myDayVote === 'SKIP'
                     ? 'bg-slate-900 text-white border-slate-900'
                     : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
@@ -319,7 +332,7 @@ export default function GameWorkspace() {
                 <Ban className="w-3.5 h-3.5" />
                 {myDayVote === 'SKIP' ? 'Abstain Dipilih' : 'Tunda SP3 / Skip'}
                 {skipVoteCount > 0 && (
-                  <span className="ml-1 px-1.5 py-0.5 rounded-full bg-white/20 text-[10px]">
+                  <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-white/20 text-[10px]">
                     {skipVoteCount}
                   </span>
                 )}
@@ -327,68 +340,71 @@ export default function GameWorkspace() {
             </div>
           )}
 
-          {/* Compact 4-Column Employee ID Cards Board (Fits 8 players in 1 desktop screen!) */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5 px-1">
-              <h2
-                className={`text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${
-                  isNight ? 'text-slate-300' : 'text-slate-700'
-                }`}
-              >
-                <Users className="w-4 h-4" />
-                Meja Karyawan ({aliveCount} Aktif / {room.players.length} Total)
-              </h2>
-              <span
-                className={`text-[11px] font-semibold inline-flex items-center gap-1 ${
-                  isNight ? 'text-slate-400' : 'text-slate-500'
-                }`}
-              >
-                {isNight ? (
-                  <>
-                    <Moon className="w-3.5 h-3.5 text-red-400" /> Lampu kantor redup
-                  </>
-                ) : (
-                  <>
-                    <Sun className="w-3.5 h-3.5 text-amber-500" /> Diskusi terbuka
-                  </>
-                )}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-              {room.players.map((p) => {
-                const nightProps = getNightCardProps(p);
-                return (
-                  <EmployeeIdCard
-                    key={p.id}
-                    player={p}
-                    compact
-                    isMe={p.id === me.id}
-                    isNight={isNight}
-                    phase={room.phase}
-                    isAccusedNow={ccBanner?.targetId === p.id}
-                    voteCount={room.voteCounts?.[p.id] || 0}
-                    isMyDayVote={myDayVote === p.id}
-                    isPenjilatPartner={penjilatPartnerSet.has(p.id)}
-                    penjilatVoteCount={penjilatVoteCounts[p.id] || 0}
-                    stickyNote={privateState?.stickyNotes?.[p.id] || null}
-                    onOpenStickyNote={(target) => setStickyTarget(target)}
-                    canDayAct={isAlive && !room.dayVerdict}
-                    onCcKeBos={triggerCcKeBos}
-                    onDayVote={submitDayVote}
-                    {...nightProps}
-                  />
-                );
-              })}
-            </div>
-          </div>
+          {/* HERO WIDE CHAT PANEL */}
+          <ChatPanel fullHeight />
         </section>
 
-        {/* RIGHT COLUMN: Slack-style Multi-channel Chat */}
+        {/* RIGHT COLUMN (4 cols — FAR RIGHT!): Neat Zero-Scroll 2-Column Meja Karyawan */}
         <aside
-          className={`lg:col-span-3 xl:col-span-3 ${mobileTab === 'chat' ? 'block' : 'hidden lg:block'}`}
+          className={`lg:col-span-4 flex flex-col lg:h-full min-h-0 rounded-2xl border p-2.5 ${
+            isNight
+              ? 'bg-slate-950/75 border-slate-800/90'
+              : 'bg-white/85 border-slate-200/95 shadow-sm'
+          } ${mobileTab === 'board' ? 'flex' : 'hidden lg:flex'}`}
         >
-          <ChatPanel />
+          <div className="flex items-center justify-between mb-2 px-1 shrink-0">
+            <h2
+              className={`text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${
+                isNight ? 'text-slate-200' : 'text-slate-800'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5 text-indigo-500" />
+              Meja Karyawan ({aliveCount}/{room.players.length})
+            </h2>
+            <span
+              className={`text-[10px] font-semibold inline-flex items-center gap-1 ${
+                isNight ? 'text-red-300' : 'text-slate-500'
+              }`}
+            >
+              {isNight ? (
+                <>
+                  <Moon className="w-3 h-3 text-red-400" /> Jam Lembur
+                </>
+              ) : (
+                <>
+                  <Sun className="w-3 h-3 text-amber-500" /> Pilih di Sini
+                </>
+              )}
+            </span>
+          </div>
+
+          {/* 2-Column Horizontal Badges: fits 10 players cleanly in 5 tight rows with ZERO page scroll! */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 overflow-y-auto pr-0.5 flex-1 content-start">
+            {room.players.map((p) => {
+              const nightProps = getNightCardProps(p);
+              return (
+                <EmployeeIdCard
+                  key={p.id}
+                  player={p}
+                  layout="horizontal"
+                  isMe={p.id === me.id}
+                  isNight={isNight}
+                  phase={room.phase}
+                  isAccusedNow={ccBanner?.targetId === p.id}
+                  voteCount={room.voteCounts?.[p.id] || 0}
+                  isMyDayVote={myDayVote === p.id}
+                  isPenjilatPartner={penjilatPartnerSet.has(p.id)}
+                  penjilatVoteCount={penjilatVoteCounts[p.id] || 0}
+                  stickyNote={privateState?.stickyNotes?.[p.id] || null}
+                  onOpenStickyNote={(target) => setStickyTarget(target)}
+                  canDayAct={isAlive && !room.dayVerdict}
+                  onCcKeBos={triggerCcKeBos}
+                  onDayVote={submitDayVote}
+                  {...nightProps}
+                />
+              );
+            })}
+          </div>
         </aside>
       </div>
 
@@ -400,6 +416,21 @@ export default function GameWorkspace() {
             : 'bg-white/95 border-slate-200 text-slate-600'
         }`}
       >
+        <button
+          type="button"
+          onClick={() => setMobileTab('chat')}
+          className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-extrabold transition-colors ${
+            mobileTab === 'chat'
+              ? isNight
+                ? 'bg-red-600 text-white'
+                : 'bg-slate-900 text-white'
+              : ''
+          }`}
+        >
+          <MessageSquare className="w-4 h-4 mb-0.5" />
+          Chat Rapat
+        </button>
+
         <button
           type="button"
           onClick={() => setMobileTab('board')}
@@ -428,21 +459,6 @@ export default function GameWorkspace() {
         >
           <Shield className="w-4 h-4 mb-0.5" />
           Role & Papan
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setMobileTab('chat')}
-          className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-extrabold transition-colors ${
-            mobileTab === 'chat'
-              ? isNight
-                ? 'bg-red-600 text-white'
-                : 'bg-slate-900 text-white'
-              : ''
-          }`}
-        >
-          <MessageSquare className="w-4 h-4 mb-0.5" />
-          Chat
         </button>
       </nav>
 

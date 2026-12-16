@@ -59,9 +59,9 @@ export default function TopWorkspaceBar({ onOpenGuide }) {
             className="w-8 h-8 rounded-lg shadow-sm shrink-0"
           />
           <div className="hidden sm:block leading-tight">
-            <div className="font-extrabold text-sm tracking-tight">SP3: Rapat Evaluasi</div>
+            <div className="font-extrabold text-sm tracking-tight">Bukan Penjilat</div>
             <div className={`text-[10px] font-semibold ${isNight ? 'text-red-300' : 'text-slate-500'}`}>
-              Office Sabotase Game Party
+              Office Sabotase Party Game
             </div>
           </div>
 

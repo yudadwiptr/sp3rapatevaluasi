@@ -28,7 +28,7 @@ export default function AlumniPanel({ room, privateState, onVoteClue }) {
           </span>
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider">
-              Grup Alumni — Office Sabotase
+              Grup Alumni — Bukan Penjilat
             </div>
             <p className="text-[11px] opacity-80">
               Kamu sudah keluar dari kantor. Pantau permainan & ngobrol di tab{' '}

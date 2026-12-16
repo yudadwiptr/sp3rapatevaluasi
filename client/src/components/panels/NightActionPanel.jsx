@@ -38,7 +38,7 @@ export default function NightActionPanel({
   const latestTonightLog = privateState.investigationLogs?.find((l) => l.day === room.day);
 
   return (
-    <div className="rounded-2xl border border-red-900/60 bg-slate-900/95 p-4 text-slate-100 shadow-lg shadow-red-950/30 space-y-3">
+    <div className="rounded-2xl border border-red-900/60 bg-slate-900/95 p-3 text-slate-100 shadow-lg shadow-red-950/30 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="p-2 rounded-xl bg-red-600/20 border border-red-500/40 text-red-400">

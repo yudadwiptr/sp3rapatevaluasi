@@ -22,7 +22,7 @@ export default function EmailBlastModal({ report, secondsLeft }) {
                 EMAIL BLAST HRD — HARI KE-{report.day}
               </div>
               <div className="text-[10px] text-slate-400 font-mono">
-                Notifikasi Internal • Office Sabotase Game Party
+                Notifikasi Internal • Bukan Penjilat
               </div>
             </div>
           </div>

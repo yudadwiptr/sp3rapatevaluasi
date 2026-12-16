@@ -107,5 +107,5 @@ if (fs.existsSync(clientDist)) {
 }
 
 server.listen(PORT, () => {
-  console.log(`[SP3] Office Sabotase Game Party server running on http://localhost:${PORT}`);
+  console.log(`[Bukan Penjilat] Office Sabotase Party Game server running on http://localhost:${PORT}`);
 });
