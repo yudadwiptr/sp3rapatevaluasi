@@ -24,8 +24,8 @@ const PHASE_LABELS = {
   GAME_OVER: 'Hasil Evaluasi Akhir',
 };
 
-export default function TopWorkspaceBar({ onOpenGuide }) {
-  const { room, isNight, secondsLeft, muted, setMuted, leaveRoom, connected } = useGame();
+export default function TopWorkspaceBar({ onOpenGuide, onRequestLeave }) {
+  const { room, isNight, secondsLeft, muted, setMuted, connected } = useGame();
   const [copied, setCopied] = useState(false);
 
   if (!room) return null;
@@ -163,7 +163,7 @@ export default function TopWorkspaceBar({ onOpenGuide }) {
 
           <button
             type="button"
-            onClick={leaveRoom}
+            onClick={onRequestLeave}
             title="Keluar Ruangan"
             className={`p-1.5 rounded-lg border transition-colors ${
               isNight

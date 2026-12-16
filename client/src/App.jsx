@@ -3,6 +3,7 @@ import { GameProvider, useGame } from './context/GameContext';
 import TopWorkspaceBar from './components/layout/TopWorkspaceBar';
 import RoleGuideModal from './components/layout/RoleGuideModal';
 import LoadingSplash from './components/layout/LoadingSplash';
+import ConfirmLeaveModal from './components/layout/ConfirmLeaveModal';
 import LandingScreen from './components/screens/LandingScreen';
 import LobbyScreen from './components/screens/LobbyScreen';
 import RoleRevealModal from './components/screens/RoleRevealModal';
@@ -33,9 +34,30 @@ function ToastStack({ toasts }) {
 }
 
 function AppShell() {
-  const { room, privateState, isNight, secondsLeft, toasts, reconnecting } = useGame();
+  const { room, privateState, isNight, secondsLeft, toasts, reconnecting, leaveRoom } = useGame();
   const [guideOpen, setGuideOpen] = useState(false);
+  const [leaveModalOpen, setLeaveModalOpen] = useState(false);
   const [booting, setBooting] = useState(true);
+
+  const isMidGame = Boolean(
+    room && room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER'
+  );
+
+  // Warn user with browser confirmation dialog if closing/refreshing tab while in a room
+  useEffect(() => {
+    if (!room) return undefined;
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [Boolean(room)]);
+
+  const handleConfirmLeave = async () => {
+    setLeaveModalOpen(false);
+    await leaveRoom();
+  };
 
   // Smooth branded initial loading splash while preloading key artwork
   useEffect(() => {
@@ -65,6 +87,13 @@ function AppShell() {
       <LoadingSplash visible={booting || reconnecting} />
       <ToastStack toasts={toasts} />
       <RoleGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <ConfirmLeaveModal
+        open={leaveModalOpen}
+        isMidGame={isMidGame}
+        isNight={isNight}
+        onCancel={() => setLeaveModalOpen(false)}
+        onConfirm={handleConfirmLeave}
+      />
 
       {!room ? (
         <LandingScreen onOpenGuide={() => setGuideOpen(true)} />
@@ -76,7 +105,10 @@ function AppShell() {
               : 'bg-office-day-scene text-slate-900'
           }`}
         >
-          <TopWorkspaceBar onOpenGuide={() => setGuideOpen(true)} />
+          <TopWorkspaceBar
+            onOpenGuide={() => setGuideOpen(true)}
+            onRequestLeave={() => setLeaveModalOpen(true)}
+          />
 
           {room.phase === 'LOBBY' && <LobbyScreen />}
 
@@ -85,7 +117,9 @@ function AppShell() {
             room.phase === 'EMAIL_BLAST' ||
             room.phase === 'RAPAT_EVALUASI') && <GameWorkspace />}
 
-          {room.phase === 'GAME_OVER' && <GameOverScreen />}
+          {room.phase === 'GAME_OVER' && (
+            <GameOverScreen onRequestLeave={() => setLeaveModalOpen(true)} />
+          )}
 
           {room.phase === 'ROLE_REVEAL' && (
             <RoleRevealModal privateState={privateState} secondsLeft={secondsLeft} />

@@ -6,8 +6,8 @@ import EmployeeIdCard from '../cards/EmployeeIdCard';
 import ChatPanel from '../panels/ChatPanel';
 import { AwardMedallion, WinnerCrest } from '../icons/GameIcons';
 
-export default function GameOverScreen() {
-  const { room, me, playerId, resetToLobby, rematchGame, leaveRoom } = useGame();
+export default function GameOverScreen({ onRequestLeave }) {
+  const { room, me, playerId, resetToLobby, rematchGame } = useGame();
   if (!room?.gameOver) return null;
 
   const { winnerTeam, winnerTitle, winnerSubtitle, winningPlayerIds, awards } = room.gameOver;
@@ -73,7 +73,7 @@ export default function GameOverScreen() {
                 </div>
                 <button
                   type="button"
-                  onClick={leaveRoom}
+                  onClick={onRequestLeave}
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-extrabold text-xs transition-colors"
                 >
                   <Home className="w-3.5 h-3.5" />
@@ -140,7 +140,7 @@ export default function GameOverScreen() {
             {isHost && (
               <button
                 type="button"
-                onClick={leaveRoom}
+                onClick={onRequestLeave}
                 className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-rose-600 transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" /> Tutup Ruangan
