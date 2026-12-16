@@ -69,6 +69,14 @@ export default function GameWorkspace() {
   const skipVoteCount = room.voteCounts?.SKIP || 0;
   const hasEventBar = Boolean(room.activeEvent && room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER');
 
+  // Dynamic equal-row grid so 5–10 players ALWAYS stretch cleanly to the bottom edge with identical card heights!
+  const desktopRowClass =
+    room.players.length <= 6
+      ? 'lg:grid-rows-3'
+      : room.players.length <= 8
+        ? 'lg:grid-rows-4'
+        : 'lg:grid-rows-5';
+
   const getNightCardProps = (target) => {
     if (!isNight || !isAlive || target.status !== 'ALIVE') return {};
 
@@ -160,23 +168,24 @@ export default function GameWorkspace() {
           : 'lg:h-[calc(100vh-3.5rem)]'
       } lg:overflow-hidden flex flex-col`}
     >
-      {/* Zero-scroll Desktop 3-Column Workspace:
-          LEFT = Role & Papan | CENTER (WIDE!) = Rapat Chat Focus | RIGHT = Neat 2-Col Meja Karyawan */}
+      {/* Zero-scroll Desktop 3-Column Workspace over Siang / Malam Office Background */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 flex-1 min-h-0">
         {/* LEFT COLUMN (3 cols): Private Role + Papan Pengumuman */}
         <aside
-          className={`lg:col-span-3 flex flex-col gap-3 lg:h-full lg:overflow-y-auto lg:pr-0.5 ${
+          className={`lg:col-span-3 flex flex-col gap-3 lg:h-full min-h-0 ${
             mobileTab === 'role' ? 'flex' : 'hidden lg:flex'
           }`}
         >
-          <MyRoleCard privateState={privateState} isNight={isNight} />
+          <div className="shrink-0">
+            <MyRoleCard privateState={privateState} isNight={isNight} />
+          </div>
 
-          {/* Office Bulletin Board */}
+          {/* Office Bulletin Board (stretches cleanly to bottom!) */}
           <div
-            className={`rounded-2xl border p-3 space-y-2.5 shrink-0 ${
+            className={`rounded-2xl border p-3.5 space-y-2.5 flex-1 min-h-0 overflow-y-auto backdrop-blur-md shadow-md ${
               isNight
-                ? 'bg-slate-900/90 border-slate-800 text-slate-100'
-                : 'bg-white border-slate-200 text-slate-900 shadow-sm'
+                ? 'bg-slate-950/80 border-slate-800/90 text-slate-100'
+                : 'bg-white/90 border-white/80 text-slate-900'
             }`}
           >
             <div className="text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 opacity-80">
@@ -188,8 +197,8 @@ export default function GameWorkspace() {
               <div
                 className={`rounded-xl p-2.5 border flex items-center gap-2.5 ${
                   isNight
-                    ? 'bg-purple-950/50 border-purple-800/70'
-                    : 'bg-purple-50 border-purple-200'
+                    ? 'bg-purple-950/60 border-purple-800/70'
+                    : 'bg-purple-50/90 border-purple-200'
                 }`}
               >
                 <AlumniClueBadge
@@ -212,8 +221,8 @@ export default function GameWorkspace() {
               <div
                 className={`rounded-xl p-2.5 border text-xs ${
                   isNight
-                    ? 'bg-indigo-950/50 border-indigo-700/70 text-indigo-200'
-                    : 'bg-indigo-50 border-indigo-200 text-indigo-950'
+                    ? 'bg-indigo-950/60 border-indigo-700/70 text-indigo-200'
+                    : 'bg-indigo-50/90 border-indigo-200 text-indigo-950'
                 }`}
               >
                 <div className="font-extrabold mb-0.5 flex items-center gap-1.5">
@@ -225,18 +234,18 @@ export default function GameWorkspace() {
             )}
 
             {room.ccHistory?.length > 0 && (
-              <div className="pt-1 space-y-1">
+              <div className="pt-1 space-y-1.5">
                 <div className="text-[10px] font-extrabold uppercase tracking-wider opacity-60">
                   Log CC ke Bos Terakhir
                 </div>
                 {room.ccHistory
-                  .slice(-4)
+                  .slice(-6)
                   .reverse()
                   .map((cc) => (
                     <div
                       key={cc.id}
-                      className={`text-[11px] font-semibold px-2 py-1 rounded-lg flex items-center gap-1.5 ${
-                        isNight ? 'bg-slate-800 text-rose-300' : 'bg-rose-50 text-rose-800'
+                      className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 ${
+                        isNight ? 'bg-slate-800/90 text-rose-300' : 'bg-rose-50/90 text-rose-800'
                       }`}
                     >
                       <Megaphone className="w-3 h-3 shrink-0 text-rose-500" />
@@ -269,8 +278,8 @@ export default function GameWorkspace() {
             <div
               className={`rounded-xl px-3.5 py-2.5 border-2 shadow flex items-center justify-center gap-2 text-center shrink-0 animate-slide-down ${
                 room.dayVerdict.type === 'SP3'
-                  ? 'bg-red-50 border-red-500 text-red-950'
-                  : 'bg-slate-100 border-slate-300 text-slate-900'
+                  ? 'bg-red-50/95 border-red-500 text-red-950'
+                  : 'bg-slate-100/95 border-slate-300 text-slate-900'
               }`}
             >
               <Gavel className="w-4 h-4 text-red-600 shrink-0" />
@@ -305,7 +314,7 @@ export default function GameWorkspace() {
 
           {/* Compact Day Voting Strip above Wide Chat */}
           {room.phase === 'RAPAT_EVALUASI' && isAlive && (
-            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 shadow-md px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2">
                 <span className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
                   <Gavel className="w-4 h-4" />
@@ -344,25 +353,25 @@ export default function GameWorkspace() {
           <ChatPanel fullHeight />
         </section>
 
-        {/* RIGHT COLUMN (4 cols — FAR RIGHT!): Neat Zero-Scroll 2-Column Meja Karyawan */}
+        {/* RIGHT COLUMN (4 cols — FAR RIGHT!): Full-Height Equal-Size Meja Karyawan */}
         <aside
-          className={`lg:col-span-4 flex flex-col lg:h-full min-h-0 rounded-2xl border p-2.5 ${
+          className={`lg:col-span-4 flex flex-col lg:h-full min-h-0 rounded-2xl border p-3 backdrop-blur-md shadow-md ${
             isNight
-              ? 'bg-slate-950/75 border-slate-800/90'
-              : 'bg-white/85 border-slate-200/95 shadow-sm'
+              ? 'bg-slate-950/80 border-slate-800/90'
+              : 'bg-white/85 border-white/80'
           } ${mobileTab === 'board' ? 'flex' : 'hidden lg:flex'}`}
         >
-          <div className="flex items-center justify-between mb-2 px-1 shrink-0">
+          <div className="flex items-center justify-between mb-2 px-0.5 shrink-0">
             <h2
-              className={`text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${
-                isNight ? 'text-slate-200' : 'text-slate-800'
+              className={`text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${
+                isNight ? 'text-slate-100' : 'text-slate-800'
               }`}
             >
-              <Users className="w-3.5 h-3.5 text-indigo-500" />
+              <Users className="w-4 h-4 text-indigo-500" />
               Meja Karyawan ({aliveCount}/{room.players.length})
             </h2>
             <span
-              className={`text-[10px] font-semibold inline-flex items-center gap-1 ${
+              className={`text-[10px] font-bold inline-flex items-center gap-1 ${
                 isNight ? 'text-red-300' : 'text-slate-500'
               }`}
             >
@@ -378,8 +387,10 @@ export default function GameWorkspace() {
             </span>
           </div>
 
-          {/* 2-Column Horizontal Badges: fits 10 players cleanly in 5 tight rows with ZERO page scroll! */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 overflow-y-auto pr-0.5 flex-1 content-start">
+          {/* Equal-Row Full-Height Grid: all cards identical size, filling cleanly to bottom edge! */}
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 ${desktopRowClass} gap-2 flex-1 min-h-0`}
+          >
             {room.players.map((p) => {
               const nightProps = getNightCardProps(p);
               return (
@@ -387,6 +398,7 @@ export default function GameWorkspace() {
                   key={p.id}
                   player={p}
                   layout="horizontal"
+                  fullHeight
                   isMe={p.id === me.id}
                   isNight={isNight}
                   phase={room.phase}

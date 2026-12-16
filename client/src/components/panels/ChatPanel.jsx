@@ -75,14 +75,14 @@ export default function ChatPanel({ fullHeight = false }) {
 
   return (
     <div
-      className={`flex flex-col rounded-2xl border overflow-hidden transition-colors ${
+      className={`flex flex-col rounded-2xl border overflow-hidden transition-colors backdrop-blur-md shadow-md ${
         fullHeight
           ? 'h-[62vh] lg:h-full min-h-0 flex-1'
           : 'h-[420px] lg:h-[520px]'
       } ${
         isNight
-          ? 'bg-slate-900/95 border-slate-800 text-slate-100'
-          : 'bg-white border-slate-200 text-slate-900 shadow-sm'
+          ? 'bg-slate-950/82 border-slate-800/90 text-slate-100'
+          : 'bg-white/90 border-white/80 text-slate-900'
       }`}
     >
       {/* Slack-style Channel Tabs */}

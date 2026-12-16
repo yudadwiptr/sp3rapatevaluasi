@@ -18,6 +18,13 @@ import EmployeeAvatar from '../cards/EmployeeAvatar';
 export default function LandingScreen({ onOpenGuide }) {
   const { createRoom, joinRoom, connected, reconnecting } = useGame();
   const savedProfile = loadProfile();
+  const isRemoteWithoutBackend =
+    typeof window !== 'undefined' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1' &&
+    !window.location.hostname.startsWith('192.168.') &&
+    !window.location.hostname.startsWith('10.') &&
+    !import.meta.env.VITE_SERVER_URL?.trim();
 
   const [mode, setMode] = useState('create'); // 'create' | 'join'
   const [playerName, setPlayerName] = useState(savedProfile?.playerName || '');
@@ -144,6 +151,15 @@ export default function LandingScreen({ onOpenGuide }) {
             </div>
 
             <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
+              {!connected && isRemoteWithoutBackend && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 font-semibold leading-relaxed">
+                  <strong>Info Deploy Vercel:</strong> Backend Socket.io belum ditautkan. Deploy folder{' '}
+                  <code className="font-mono bg-amber-100 px-1 rounded">/server</code> ke Render/Railway lalu isi
+                  environment variable <code className="font-mono bg-amber-100 px-1 rounded">VITE_SERVER_URL</code>{' '}
+                  di dashboard Vercel.
+                </div>
+              )}
+
               {/* Live Mini Employee ID Preview */}
               <div className="flex items-center gap-4 p-3 rounded-2xl bg-slate-50 border border-slate-200">
                 <div className="w-16 h-16 rounded-xl overflow-hidden border-2 border-slate-300 shrink-0 shadow-sm">

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { GameProvider, useGame } from './context/GameContext';
 import TopWorkspaceBar from './components/layout/TopWorkspaceBar';
 import RoleGuideModal from './components/layout/RoleGuideModal';
+import LoadingSplash from './components/layout/LoadingSplash';
 import LandingScreen from './components/screens/LandingScreen';
 import LobbyScreen from './components/screens/LobbyScreen';
 import RoleRevealModal from './components/screens/RoleRevealModal';
@@ -32,8 +33,27 @@ function ToastStack({ toasts }) {
 }
 
 function AppShell() {
-  const { room, privateState, isNight, secondsLeft, toasts } = useGame();
+  const { room, privateState, isNight, secondsLeft, toasts, reconnecting } = useGame();
   const [guideOpen, setGuideOpen] = useState(false);
+  const [booting, setBooting] = useState(true);
+
+  // Smooth branded initial loading splash while preloading key artwork
+  useEffect(() => {
+    const preloadUrls = [
+      '/assets/ui/logo-bukan-penjilat.png',
+      '/assets/bg/siang.jpg',
+      '/assets/bg/malam.jpg',
+    ];
+    preloadUrls.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+
+    const minDelay = setTimeout(() => {
+      setBooting(false);
+    }, 1250);
+    return () => clearTimeout(minDelay);
+  }, []);
 
   // Always scroll to top when switching phases so Game Over banner & Awards are immediately visible
   useEffect(() => {
@@ -42,6 +62,7 @@ function AppShell() {
 
   return (
     <>
+      <LoadingSplash visible={booting || reconnecting} />
       <ToastStack toasts={toasts} />
       <RoleGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
 
@@ -49,8 +70,10 @@ function AppShell() {
         <LandingScreen onOpenGuide={() => setGuideOpen(true)} />
       ) : (
         <div
-          className={`min-h-screen transition-colors duration-500 ${
-            isNight ? 'bg-office-night text-slate-100' : 'bg-office-day text-slate-900'
+          className={`min-h-screen transition-all duration-700 ${
+            isNight
+              ? 'bg-office-night-scene text-slate-100'
+              : 'bg-office-day-scene text-slate-900'
           }`}
         >
           <TopWorkspaceBar onOpenGuide={() => setGuideOpen(true)} />

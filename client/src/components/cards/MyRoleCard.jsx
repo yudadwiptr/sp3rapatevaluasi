@@ -12,10 +12,10 @@ export default function MyRoleCard({ privateState, isNight }) {
 
   return (
     <div
-      className={`rounded-2xl border overflow-hidden transition-colors ${
+      className={`rounded-2xl border overflow-hidden transition-colors backdrop-blur-md shadow-md ${
         isNight
-          ? 'bg-slate-900/95 border-slate-700/90 text-slate-100'
-          : 'bg-white border-slate-200 text-slate-900 shadow-sm'
+          ? 'bg-slate-950/82 border-slate-800/90 text-slate-100'
+          : 'bg-white/90 border-white/80 text-slate-900'
       }`}
     >
       {/* Header */}
