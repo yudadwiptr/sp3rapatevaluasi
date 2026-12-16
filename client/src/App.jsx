@@ -92,7 +92,12 @@ function AppShell() {
           )}
 
           {room.phase === 'EMAIL_BLAST' && (
-            <EmailBlastModal report={room.morningReport} secondsLeft={secondsLeft} />
+            <EmailBlastModal
+              report={room.morningReport}
+              players={room.players}
+              secondsLeft={secondsLeft}
+              totalSeconds={room.phaseDuration || 8}
+            />
           )}
         </div>
       )}
