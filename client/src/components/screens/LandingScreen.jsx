@@ -76,29 +76,29 @@ export default function LandingScreen({ onOpenGuide }) {
   };
 
   return (
-    <div className="min-h-screen bg-office-landing-scene text-slate-900 flex flex-col relative">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-office-landing-scene text-slate-900 flex flex-col relative">
       {/* Subtle 2px background blur veil so the hero logo pops sharply over the office whiteboard */}
       <div className="fixed inset-0 bg-slate-50/20 backdrop-blur-[2px] pointer-events-none" />
 
-      {/* Main Hero & Portal Card */}
-      <main className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+      {/* Main Hero & Portal Card (Centered cleanly above always-visible footer on desktop!) */}
+      <main className="relative z-10 flex-1 min-h-0 max-w-5xl w-full mx-auto px-4 py-4 lg:py-3 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center">
         {/* Left: Brand Hero */}
-        <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
+        <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-3">
           <div className="relative">
             <div className="absolute inset-4 rounded-full bg-white/55 blur-2xl pointer-events-none" />
             <img
               src="/assets/ui/logo-bukan-penjilat.png"
               alt="Bukan Penjilat - Office Sabotase Party Game"
-              className="relative w-full max-w-[390px] sm:max-w-[450px] drop-shadow-xl select-none"
+              className="relative w-full max-w-[320px] sm:max-w-[360px] xl:max-w-[400px] drop-shadow-xl select-none"
             />
           </div>
-          <p className="text-sm sm:text-base text-slate-700 font-medium max-w-md leading-relaxed bg-white/85 backdrop-blur-md px-4 py-3 rounded-2xl border border-slate-200/90 shadow-sm">
+          <p className="text-xs sm:text-sm text-slate-700 font-medium max-w-md leading-relaxed bg-white/85 backdrop-blur-md px-3.5 py-2.5 rounded-2xl border border-slate-200/90 shadow-sm">
             <strong className="text-red-600 font-extrabold">Info HRD:</strong> Ada penyusup yang
             diam-diam menyabotase proyek tim. Cari pelakunya, <strong>CC ke Bos</strong>, dan kirim{' '}
             <strong>SP3</strong> sekarang—atau kamu yang bakal dipaksa resign malam ini.
           </p>
 
-          <div className="flex flex-wrap justify-center lg:justify-start gap-2 pt-1">
+          <div className="flex flex-wrap justify-center lg:justify-start gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/95 border border-slate-200/90 text-xs font-bold text-slate-700 shadow-sm">
               <Users className="w-3.5 h-3.5 text-indigo-600" /> 5–10 Karyawan + AI Bot
             </span>
@@ -110,13 +110,13 @@ export default function LandingScreen({ onOpenGuide }) {
 
         {/* Right: Employee Badge Registration & Create/Join Card */}
         <div className="lg:col-span-6">
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/70 overflow-hidden">
+          <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/70 overflow-hidden">
             {/* Tabs */}
-            <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50 p-1.5 gap-1.5">
+            <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50 p-1 gap-1">
               <button
                 type="button"
                 onClick={() => setMode('create')}
-                className={`flex items-center justify-center gap-1.5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold transition-all ${
+                className={`flex items-center justify-center gap-1.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition-all ${
                   mode === 'create'
                     ? 'bg-slate-900 text-white shadow'
                     : 'text-slate-600 hover:bg-slate-200/60'
@@ -128,7 +128,7 @@ export default function LandingScreen({ onOpenGuide }) {
               <button
                 type="button"
                 onClick={() => setMode('join')}
-                className={`flex items-center justify-center gap-1.5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold transition-all ${
+                className={`flex items-center justify-center gap-1.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition-all ${
                   mode === 'join'
                     ? 'bg-indigo-600 text-white shadow'
                     : 'text-slate-600 hover:bg-slate-200/60'
@@ -139,9 +139,9 @@ export default function LandingScreen({ onOpenGuide }) {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-3">
               {invitedCode && mode === 'join' && (
-                <div className="rounded-xl border border-indigo-300 bg-indigo-50 px-3.5 py-2.5 text-xs text-indigo-950 font-semibold flex items-center gap-2">
+                <div className="rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs text-indigo-950 font-semibold flex items-center gap-2">
                   <Link2 className="w-4 h-4 text-indigo-600 shrink-0" />
                   <span>
                     Undangan rapat terdeteksi untuk ruangan{' '}
@@ -152,73 +152,73 @@ export default function LandingScreen({ onOpenGuide }) {
               )}
 
               {!connected && isRemoteWithoutBackend && (
-                <div className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 font-semibold leading-relaxed">
-                  <strong>Info Deploy Vercel:</strong> Backend Socket.io belum ditautkan. Deploy folder{' '}
-                  <code className="font-mono bg-amber-100 px-1 rounded">/server</code> ke Render/Railway lalu isi
-                  environment variable <code className="font-mono bg-amber-100 px-1 rounded">VITE_SERVER_URL</code>{' '}
-                  di dashboard Vercel.
+                <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] text-amber-950 font-semibold leading-snug">
+                  <strong>Info Deploy Vercel:</strong> Backend Socket.io belum ditautkan. Isi env{' '}
+                  <code className="font-mono bg-amber-100 px-1 rounded">VITE_SERVER_URL</code> di
+                  dashboard Vercel.
                 </div>
               )}
 
               {/* Live Mini Employee ID Preview */}
-              <div className="flex items-center gap-4 p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <div className="w-16 h-16 rounded-xl overflow-hidden border-2 border-slate-300 shrink-0 shadow-sm">
+              <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="w-12 h-12 rounded-xl overflow-hidden border-2 border-slate-300 shrink-0 shadow-sm">
                   <EmployeeAvatar avatarId={avatarId} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[10px] font-mono font-extrabold text-indigo-600 uppercase">
+                  <div className="text-[9px] font-mono font-extrabold text-indigo-600 uppercase">
                     PREVIEW ID CARD KARYAWAN
                   </div>
-                  <div className="font-extrabold text-base text-slate-900 truncate">
+                  <div className="font-extrabold text-sm sm:text-base text-slate-900 truncate leading-tight">
                     {playerName.trim() || 'Nama Karyawan'}
                   </div>
-                  <div className="text-xs font-semibold text-slate-500 flex items-center gap-1">
+                  <div className="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
                     <Building2 className="w-3 h-3" /> Divisi {department}
                   </div>
                 </div>
               </div>
 
-              {/* Player Name */}
-              <div>
-                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
-                  Nama Karyawan (Tampil di ID Card)
-                </label>
-                <input
-                  ref={nameInputRef}
-                  type="text"
-                  required
-                  maxLength={20}
-                  value={playerName}
-                  onChange={(e) => setPlayerName(e.target.value)}
-                  placeholder="Contoh: Budi, Ani, Raka..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                />
-              </div>
-
-              {/* Room Code if Join Mode */}
-              {mode === 'join' && (
+              {/* Player Name (+ Room Code side-by-side in Join Mode to stay compact!) */}
+              <div className={mode === 'join' ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : ''}>
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
-                    Kode Ruangan (4 Huruf)
+                  <label className="block text-[11px] font-extrabold text-slate-700 mb-1">
+                    Nama Karyawan (Tampil di ID Card)
                   </label>
                   <input
+                    ref={nameInputRef}
                     type="text"
                     required
-                    maxLength={7}
-                    value={roomCode}
-                    onChange={(e) =>
-                      setRoomCode(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))
-                    }
-                    placeholder="Misal: A-B-C-D atau ABCD"
-                    className="w-full px-3.5 py-2.5 rounded-xl border-2 border-indigo-300 bg-indigo-50/40 font-mono text-base font-extrabold tracking-[0.25em] text-center uppercase text-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    maxLength={20}
+                    value={playerName}
+                    onChange={(e) => setPlayerName(e.target.value)}
+                    placeholder="Contoh: Budi, Ani, Raka..."
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                   />
                 </div>
-              )}
+
+                {mode === 'join' && (
+                  <div>
+                    <label className="block text-[11px] font-extrabold text-slate-700 mb-1">
+                      Kode Ruangan (4 Huruf)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={7}
+                      value={roomCode}
+                      onChange={(e) =>
+                        setRoomCode(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))
+                      }
+                      placeholder="A-B-C-D"
+                      className="w-full px-3 py-2 rounded-xl border-2 border-indigo-300 bg-indigo-50/40 font-mono text-sm font-extrabold tracking-[0.22em] text-center uppercase text-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                )}
+              </div>
 
               {/* Department Picker */}
               <div>
-                <label className="block text-xs font-extrabold text-slate-700 mb-1.5 flex items-center gap-1">
-                  <Briefcase className="w-3.5 h-3.5 text-slate-500" /> Divisi Kantor
+                <label className="block text-[11px] font-extrabold text-slate-700 mb-1 flex items-center gap-1">
+                  <Briefcase className="w-3 h-3 text-slate-500" /> Divisi Kantor
                 </label>
                 <div className="grid grid-cols-4 gap-1.5">
                   {DEPARTMENTS.map((dept) => (
@@ -226,7 +226,7 @@ export default function LandingScreen({ onOpenGuide }) {
                       key={dept}
                       type="button"
                       onClick={() => setDepartment(dept)}
-                      className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition-colors truncate ${
+                      className={`py-1 px-2 rounded-lg text-[11px] font-bold border transition-colors truncate ${
                         department === dept
                           ? 'bg-slate-900 text-white border-slate-900'
                           : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
@@ -238,24 +238,24 @@ export default function LandingScreen({ onOpenGuide }) {
                 </div>
               </div>
 
-              {/* Avatar Picker */}
+              {/* Compact 5x2 Avatar Picker */}
               <div>
-                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                <label className="block text-[11px] font-extrabold text-slate-700 mb-1">
                   Pilih Foto ID Card
                 </label>
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid grid-cols-5 gap-1.5">
                   {EMPLOYEE_AVATARS.map((av) => (
                     <button
                       key={av.id}
                       type="button"
                       onClick={() => setAvatarId(av.id)}
-                      className={`relative rounded-xl overflow-hidden border-2 aspect-square transition-all ${
+                      className={`relative rounded-xl overflow-hidden border-2 h-12 sm:h-14 w-full transition-all flex items-center justify-center ${
                         avatarId === av.id
-                          ? 'border-indigo-600 ring-2 ring-indigo-400/50 scale-105 shadow-sm'
+                          ? 'border-indigo-600 ring-2 ring-indigo-400/50 scale-[1.03] shadow-sm'
                           : 'border-slate-200 hover:border-slate-400 opacity-85 hover:opacity-100'
                       }`}
                     >
-                      <EmployeeAvatar avatarId={av.id} />
+                      <EmployeeAvatar avatarId={av.id} className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>
@@ -270,7 +270,7 @@ export default function LandingScreen({ onOpenGuide }) {
                   (mode === 'join' && roomCode.replace(/[^A-Z0-9]/g, '').length < 4) ||
                   submitting
                 }
-                className={`w-full py-3.5 rounded-2xl text-sm font-extrabold text-white shadow-lg flex items-center justify-center gap-2 transition-all disabled:opacity-45 ${
+                className={`w-full py-2.5 rounded-2xl text-sm font-extrabold text-white shadow-lg flex items-center justify-center gap-2 transition-all disabled:opacity-45 ${
                   mode === 'create'
                     ? 'bg-slate-900 hover:bg-slate-800 shadow-slate-900/20'
                     : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-600/25'
@@ -290,8 +290,8 @@ export default function LandingScreen({ onOpenGuide }) {
         </div>
       </main>
 
-      {/* Landing-Page-Only Footer with Status, Built By Credit, and Panduan Role */}
-      <footer className="relative z-10 py-3 px-4 border-t border-slate-200/70 bg-white/80 backdrop-blur-md">
+      {/* Landing-Page-Only Always-Visible Footer */}
+      <footer className="relative z-10 shrink-0 py-2.5 px-4 border-t border-slate-200/70 bg-white/85 backdrop-blur-md">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
           {/* Left: Subtle Server Status */}
           <div className="flex items-center">
