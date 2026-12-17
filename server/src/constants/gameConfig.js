@@ -14,6 +14,7 @@ export const ROLES = {
   ANAK_IT: 'ANAK_IT',
   MENTOR_BAIK: 'MENTOR_BAIK',
   ANAK_MAGANG: 'ANAK_MAGANG',
+  ANAK_BOS: 'ANAK_BOS',
   KARYAWAN_TELADAN: 'KARYAWAN_TELADAN',
   INCAR_PESANGON: 'INCAR_PESANGON',
 };
@@ -39,15 +40,15 @@ export const RANDOM_EVENTS = {
 export const RANDOM_EVENT_CHANCE = 0.25;
 
 export const TIMERS = {
-  ROLE_REVEAL: 8,
-  JAM_LEMBUR: 30,
-  EMAIL_BLAST: 8,
-  RAPAT_EVALUASI: 90,
-  RAPAT_EVALUASI_SIDAK: 30,
-  LAST_WORDS: 10,
-  LAST_WORDS_AFTER_SUBMIT: 3,
-  DAY_VERDICT_PAUSE: 4,
-  QUICK_ADVANCE: 3,
+  ROLE_REVEAL: 10,
+  JAM_LEMBUR: 60,
+  EMAIL_BLAST: 10,
+  RAPAT_EVALUASI: 120,
+  RAPAT_EVALUASI_SIDAK: 60,
+  LAST_WORDS: 15,
+  LAST_WORDS_AFTER_SUBMIT: 4,
+  DAY_VERDICT_PAUSE: 5,
+  QUICK_ADVANCE: 4,
   CC_COOLDOWN_MS: 5000,
   REACTION_COOLDOWN_MS: 1200,
 };
@@ -113,6 +114,16 @@ export const ROLE_META = {
     subtitle: 'Kubu Jujur (Informan)',
     description:
       'Di Jam Lembur, amati 2 karyawan sekaligus untuk mengetahui apakah keduanya berada di "Satu Kubu" atau "Beda Kubu".',
+  },
+  [ROLES.ANAK_BOS]: {
+    id: ROLES.ANAK_BOS,
+    name: 'Anak Bos',
+    team: TEAMS.JUJUR,
+    seerResult: TEAMS.JUJUR,
+    internTeam: TEAMS.JUJUR,
+    subtitle: 'Kubu Jujur (Kebal SP3 1x)',
+    description:
+      'Pewaris perusahaan yang kebal DI-SP3 sebanyak 1 kali! Saat pertama kali terkena vote SP3, keputusan langsung dibatalkan dan identitasnya terbongkar ke seluruh kantor.',
   },
   [ROLES.KARYAWAN_TELADAN]: {
     id: ROLES.KARYAWAN_TELADAN,
@@ -187,8 +198,8 @@ export function getRoleDistribution(playerCount) {
       ROLES.ANAK_IT,
       ROLES.MENTOR_BAIK,
       ROLES.ANAK_MAGANG,
+      ROLES.ANAK_BOS,
       ROLES.INCAR_PESANGON,
-      ROLES.KARYAWAN_TELADAN,
       ROLES.KARYAWAN_TELADAN,
     ],
     10: [
@@ -199,8 +210,8 @@ export function getRoleDistribution(playerCount) {
       ROLES.ANAK_IT,
       ROLES.MENTOR_BAIK,
       ROLES.ANAK_MAGANG,
+      ROLES.ANAK_BOS,
       ROLES.INCAR_PESANGON,
-      ROLES.KARYAWAN_TELADAN,
       ROLES.KARYAWAN_TELADAN,
     ],
   };

@@ -67,15 +67,19 @@ function setupRoomWithPlayers(roomManager, count) {
 }
 
 function runTests() {
-  // 1. Role distribution balancing 5..10 players
+  // 1. Role distribution balancing 5..10 players & minimum 1-minute main phase timers
+  assert.ok(TIMERS.JAM_LEMBUR >= 60, 'JAM_LEMBUR must be at least 60s');
+  assert.ok(TIMERS.RAPAT_EVALUASI >= 120, 'RAPAT_EVALUASI must be at least 120s');
+  assert.ok(TIMERS.RAPAT_EVALUASI_SIDAK >= 60, 'SIDAK_DIREKSI must be at least 60s');
   for (let n = 5; n <= 10; n += 1) {
     const dist = getRoleDistribution(n);
     assert.equal(dist.length, n, `Distribution length for ${n}`);
     assert.equal(dist.includes(ROLES.INCAR_PESANGON), n >= 6, `Incar Pesangon at ${n}`);
     assert.equal(dist.includes(ROLES.ANAK_MAGANG), n >= 7, `Anak Magang at ${n}`);
     assert.equal(dist.includes(ROLES.BUZZER_KANTOR), n >= 8, `Buzzer Kantor at ${n}`);
+    assert.equal(dist.includes(ROLES.ANAK_BOS), n >= 9, `Anak Bos at ${n}`);
   }
-  console.log('✓ 1. Role distribution 5–10 players verified');
+  console.log('✓ 1. Role distribution 5–10 players (incl. Anak Bos) & 60s+/120s timers verified');
 
   // 2. Anti-cheat: public state NEVER leaks roles before GAME_OVER
   {
@@ -327,13 +331,59 @@ function runTests() {
     const win = engine.checkWinConditions(room, null);
     assert.equal(win?.winnerTeam, TEAMS.SABOTASE);
 
-    // Rematch flow works cleanly from GAME_OVER
+    // Rematch flow works cleanly from GAME_OVER & preserves Win Streaks!
     engine.transitionToGameOver(room, win);
+    const sabotaseWinners = Array.from(room.players.values()).filter((p) => p.team === TEAMS.SABOTASE);
+    assert.ok(sabotaseWinners.every((p) => p.winStreak === 1 && p.totalWins === 1));
     assert.equal(engine.rematchGame(room, host.id).ok, true);
     assert.equal(room.phase, PHASES.ROLE_REVEAL);
+    assert.ok(sabotaseWinners.every((p) => p.winStreak === 1), 'Win streaks must persist across rematch');
     engine.clearPhaseTimers(room);
   }
-  console.log('✓ 7. 8-player Sabotase balance & instant Rematch verified');
+  console.log('✓ 7. 8-player Sabotase balance, persistent Win Streak & instant Rematch verified');
+
+  // 7b. Anak Bos (Nepo Baby) 1x SP3 immunity, public identity reveal, and 2nd SP3 vulnerability
+  {
+    const { roomManager, engine } = createHarness();
+    const { room, host } = setupRoomWithPlayers(roomManager, 9);
+    engine.startGame(room, host.id);
+    room.forcedEventChance = 0;
+    engine.transitionToNight(room);
+    engine.resolveNightAndStartMorning(room);
+    engine.afterEmailBlast(room);
+
+    const players = Array.from(room.players.values());
+    const anakBos = players.find((p) => p.role === ROLES.ANAK_BOS);
+    assert.ok(anakBos, '9-player match must include Anak Bos');
+    const voters = players.filter((p) => p.id !== anakBos.id);
+
+    // First SP3 vote against Anak Bos -> SURVIVES & publicly reveals role!
+    for (const v of voters.slice(0, 5)) {
+      engine.submitDayVote(room, v.id, anakBos.id);
+    }
+    engine.resolveDayVoting(room);
+    assert.equal(anakBos.status, PLAYER_STATUS.ALIVE, 'Anak Bos must survive first SP3 vote');
+    assert.equal(anakBos.nepoShieldUsed, true);
+    assert.equal(anakBos.revealedPublicRole, ROLES.ANAK_BOS);
+    assert.equal(room.dayVerdict.type, 'NEPO_SAVED');
+
+    // Public serializer exposes revealedPublicRole ONLY for revealed Anak Bos
+    const pub = roomManager.serializePublicRoom(room);
+    const pubBos = pub.players.find((p) => p.id === anakBos.id);
+    assert.equal(pubBos.revealedPublicRole, ROLES.ANAK_BOS);
+    assert.equal(pubBos.role, undefined);
+
+    // Second SP3 vote against Anak Bos -> shield used, now gets DI-SP3 normally!
+    engine.transitionToDay(room);
+    for (const v of voters.slice(0, 5)) {
+      engine.submitDayVote(room, v.id, anakBos.id);
+    }
+    engine.resolveDayVoting(room);
+    assert.equal(anakBos.status, PLAYER_STATUS.SP3, 'Anak Bos must be eliminated on 2nd SP3');
+    assert.equal(room.phase, PHASES.LAST_WORDS);
+    engine.clearPhaseTimers(room);
+  }
+  console.log('✓ 7b. Anak Bos (Nepo Baby 1x SP3 Immunity + Public Reveal) verified');
 
   // 8. Add Bot solo testing flow
   {

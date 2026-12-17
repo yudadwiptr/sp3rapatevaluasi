@@ -169,13 +169,15 @@ export function scheduleDayBotActions(room, engine) {
         return pickRandom(safeTargets.length ? safeTargets : others);
       }
 
-      return pickRandom(others);
+      // Honest bots avoid voting for a publicly confirmed Anak Bos!
+      const plausible = others.filter((p) => p.revealedPublicRole !== ROLES.ANAK_BOS);
+      return pickRandom(plausible.length ? plausible : others);
     };
 
     const suspect = pickSuspect();
 
     if (suspect && Math.random() < 0.72) {
-      const chatDelay = (2500 + Math.random() * 11000) * timeScale;
+      const chatDelay = (4000 + Math.random() * 18000) * timeScale;
       scheduleBot(room, chatDelay, () => {
         if (room.phase !== PHASES.RAPAT_EVALUASI || bot.status !== PLAYER_STATUS.ALIVE) return;
 
@@ -214,7 +216,7 @@ export function scheduleDayBotActions(room, engine) {
       });
     }
 
-    const voteDelay = (5000 + Math.random() * 12000) * timeScale;
+    const voteDelay = (9000 + Math.random() * 20000) * timeScale;
     scheduleBot(room, voteDelay, () => {
       if (room.phase !== PHASES.RAPAT_EVALUASI || bot.status !== PLAYER_STATUS.ALIVE) return;
 

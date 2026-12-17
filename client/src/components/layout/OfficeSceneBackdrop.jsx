@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
  * Eliminates the harsh 1-frame CSS background-image snap and background-attachment:fixed jank
  * by smoothly crossfading stacked fixed layers (1000ms) with a gentle dawn/dusk light sweep.
  */
-export default function OfficeSceneBackdrop({ isNight }) {
+export default function OfficeSceneBackdrop({ isNight, urgentNight = false }) {
   const prevNightRef = useRef(isNight);
   const [sweep, setSweep] = useState(null); // null | 'dawn' | 'dusk'
 
@@ -63,6 +63,26 @@ export default function OfficeSceneBackdrop({ isNight }) {
           }}
         />
       </div>
+
+      {/* Kopi & Lembur Subtle Ambient Night Motes & Last-10s Overtime Edge Pulse */}
+      {isNight && (
+        <>
+          <div
+            className="absolute top-[18%] left-[12%] w-40 h-40 rounded-full bg-amber-500/10 blur-3xl animate-mote"
+            style={{ animationDelay: '0s' }}
+          />
+          <div
+            className="absolute bottom-[22%] right-[18%] w-52 h-52 rounded-full bg-red-600/15 blur-3xl animate-mote"
+            style={{ animationDelay: '2.2s' }}
+          />
+          <div
+            className="absolute top-[52%] left-[48%] w-36 h-36 rounded-full bg-sky-500/10 blur-3xl animate-mote"
+            style={{ animationDelay: '4.1s' }}
+          />
+        </>
+      )}
+
+      {urgentNight && <div className="absolute inset-0 animate-urgent-edge" />}
 
       {/* Subtle Dawn / Dusk Lighting Sweep (smooths eye adaptation between dark & bright) */}
       {sweep === 'dawn' && (

@@ -1,6 +1,8 @@
 import React from 'react';
 import {
   CheckCircle2,
+  Coffee,
+  Crown,
   Moon,
   ServerCrash,
   Shield,
@@ -29,6 +31,7 @@ export default function NightActionPanel({
 
   const isPassiveTonight =
     role === 'KARYAWAN_TELADAN' ||
+    role === 'ANAK_BOS' ||
     role === 'BUZZER_KANTOR' ||
     role === 'INCAR_PESANGON' ||
     (role === 'ANAK_IT' && isServerDown);
@@ -50,13 +53,18 @@ export default function NightActionPanel({
               <Shield className="w-4 h-4" />
             ) : role === 'ANAK_MAGANG' ? (
               <Users className="w-4 h-4" />
+            ) : role === 'ANAK_BOS' ? (
+              <Crown className="w-4 h-4 text-amber-300" />
             ) : (
               <Moon className="w-4 h-4" />
             )}
           </span>
           <div>
-            <div className="text-xs font-extrabold uppercase tracking-wider text-red-300">
-              Aksi Jam Lembur • {meta?.name}
+            <div className="text-xs font-extrabold uppercase tracking-wider text-red-300 flex items-center gap-2">
+              <span>Aksi Jam Lembur • {meta?.name}</span>
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/30 text-amber-200 text-[9px] font-bold">
+                <Coffee className="w-2.5 h-2.5" /> Kopi ke-{room.day}
+              </span>
             </div>
             <p className="text-xs text-slate-300 font-medium">{meta?.nightActionLabel}</p>
           </div>
@@ -163,7 +171,7 @@ export default function NightActionPanel({
               onClick={onMarkReady}
               className="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition-colors shrink-0"
             >
-              Selesai Lembur (Siap Pagi)
+              Tutup Laptop (Siap Pagi)
             </button>
           )}
         </div>

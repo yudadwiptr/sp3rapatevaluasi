@@ -266,10 +266,11 @@ export async function downloadPaklaringReport(room) {
     ctx.fillStyle = isSabotase ? '#DC2626' : isNetral ? '#F59E0B' : '#2563EB';
     ctx.fill();
 
-    // Player Name
+    // Player Name (+ Win Streak badge if >= 2x!)
     ctx.fillStyle = '#0F172A';
     ctx.font = '800 18px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillText(p.name, rx + 26, ry + 26, colW - 155);
+    const streakSuffix = (p.winStreak || 0) >= 2 ? `  (${p.winStreak}x Streak)` : '';
+    ctx.fillText(`${p.name}${streakSuffix}`, rx + 26, ry + 26, colW - 155);
 
     // Role Label
     ctx.fillStyle = isSabotase ? '#B91C1C' : isNetral ? '#B45309' : '#1D4ED8';

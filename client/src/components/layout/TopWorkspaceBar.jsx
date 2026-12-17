@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useGame } from '../../context/GameContext';
 import { soundManager } from '../../utils/soundManager';
+import { SteamingCoffeeSvg } from '../icons/GameIcons';
 
 const PHASE_LABELS = {
   LOBBY: 'Ruang Tunggu Lobby',
@@ -136,6 +137,16 @@ export default function TopWorkspaceBar({ onOpenGuide, onRequestLeave }) {
               {room.day > 0 ? `H${room.day}` : 'Lobby'}
             </span>
           </div>
+
+          {isNight && room.day > 0 && (
+            <div
+              title="Mode Kopi & Lembur aktif"
+              className="hidden lg:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 border border-amber-400/40 text-amber-200"
+            >
+              <SteamingCoffeeSvg className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+              <span>Kopi ke-{room.day}</span>
+            </div>
+          )}
 
           {room.phaseEndsAt && (
             <div

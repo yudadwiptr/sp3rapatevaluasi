@@ -8,6 +8,7 @@ const ROLE_ORDER = [
   'ANAK_IT',
   'MENTOR_BAIK',
   'ANAK_MAGANG',
+  'ANAK_BOS',
   'KARYAWAN_TELADAN',
   'INCAR_PESANGON',
 ];
@@ -39,13 +40,16 @@ export default function RoleGuideModal({ open, onClose }) {
             {ROLE_ORDER.map((id) => {
               const role = ROLES_META[id];
               const isNetral = id === 'INCAR_PESANGON';
+              const isBos = id === 'ANAK_BOS';
               return (
                 <div
                   key={id}
                   className={`flex gap-3 p-3 rounded-xl border ${
                     isNetral
-                      ? 'sm:col-span-2 border-amber-300/90 bg-gradient-to-r from-amber-50/90 via-yellow-50/70 to-white'
-                      : 'border-slate-200 bg-slate-50/70'
+                      ? 'border-amber-300/90 bg-gradient-to-r from-amber-50/90 via-yellow-50/70 to-white'
+                      : isBos
+                        ? 'border-yellow-300/90 bg-gradient-to-r from-yellow-50/80 via-amber-50/40 to-white'
+                        : 'border-slate-200 bg-slate-50/70'
                   }`}
                 >
                   <img
@@ -84,7 +88,7 @@ export default function RoleGuideModal({ open, onClose }) {
                 <strong>Server Down:</strong> Anak IT tidak bisa memeriksa log server malam itu.
               </li>
               <li>
-                <strong>Sidak Direksi:</strong> Durasi Rapat Evaluasi dipotong jadi 30 detik!
+                <strong>Sidak Direksi:</strong> Durasi Rapat Evaluasi dipotong setengah jadi 60 detik!
               </li>
               <li>
                 <strong>Gosip Pantry:</strong> HRD membocorkan 1 fakta acak di papan pagi (misal:

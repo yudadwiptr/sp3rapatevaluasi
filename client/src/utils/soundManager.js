@@ -21,6 +21,7 @@ const SOUND_FILES = {
   reaction: '/sounds/reaction.mp3',
   suratKaleng: '/sounds/surat-kaleng.mp3',
   lastWords: '/sounds/last-words.mp3',
+  nepoSaved: '/sounds/nepo-saved.mp3',
 };
 
 const BGM_FILES = {
@@ -490,6 +491,15 @@ class SoundManager {
         this.noise(ctx, { duration: 0.09, gain: v(0.16), filterType: 'lowpass', freq: 1100 });
         this.tone(ctx, { freq: 329.6, duration: 0.22, type: 'triangle', gain: v(0.18), delay: 0.04 });
         this.tone(ctx, { freq: 261.6, duration: 0.34, type: 'sine', gain: v(0.2), delay: 0.14 });
+        break;
+
+      case 'nepoSaved':
+        // Comedic record-scratch + royal commissioner brass fanfare!
+        this.noise(ctx, { duration: 0.08, gain: v(0.22), filterType: 'bandpass', freq: 2100, endFreq: 550, q: 2.5 });
+        this.tone(ctx, { freq: 523.25, duration: 0.12, type: 'sawtooth', gain: v(0.15), delay: 0.09 });
+        this.tone(ctx, { freq: 659.25, duration: 0.12, type: 'sawtooth', gain: v(0.15), delay: 0.2 });
+        this.tone(ctx, { freq: 783.99, duration: 0.14, type: 'sawtooth', gain: v(0.16), delay: 0.31 });
+        this.tone(ctx, { freq: 1046.5, duration: 0.38, type: 'triangle', gain: v(0.24), delay: 0.43 });
         break;
 
       default:

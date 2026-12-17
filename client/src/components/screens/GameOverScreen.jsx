@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Award, Check, Download, Home, LogOut, Play, RotateCcw, Trophy, Users } from 'lucide-react';
+import { Award, Check, Download, Flame, Home, LogOut, Play, RotateCcw, Trophy, Users } from 'lucide-react';
 import { useGame } from '../../context/GameContext';
 import { ROLES_META } from '../../lib/rolesMeta';
 import EmployeeIdCard from '../cards/EmployeeIdCard';
@@ -41,12 +41,40 @@ export default function GameOverScreen({ onRequestLeave }) {
         ? 'from-amber-600 via-amber-500 to-orange-700 border-amber-300/50'
         : 'from-indigo-700 via-blue-700 to-emerald-700 border-indigo-400/40';
 
+  const streakLeaders = [...room.players]
+    .filter((p) => (p.winStreak || 0) >= 1 || (p.totalWins || 0) >= 1)
+    .sort((a, b) => (b.winStreak || 0) - (a.winStreak || 0) || (b.totalWins || 0) - (a.totalWins || 0))
+    .slice(0, 5);
+
+  const confettiPieces = [
+    { left: '6%', delay: '0s', color: 'bg-amber-300' },
+    { left: '16%', delay: '0.6s', color: 'bg-emerald-300' },
+    { left: '28%', delay: '1.1s', color: 'bg-sky-300' },
+    { left: '42%', delay: '0.3s', color: 'bg-rose-300' },
+    { left: '56%', delay: '1.5s', color: 'bg-yellow-200' },
+    { left: '68%', delay: '0.8s', color: 'bg-indigo-300' },
+    { left: '80%', delay: '1.9s', color: 'bg-amber-400' },
+    { left: '91%', delay: '0.4s', color: 'bg-emerald-200' },
+  ];
+
   return (
     <div className="max-w-[1440px] mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-5">
       {/* GRAND WINNER BANNER (Always at top with unmistakable Rematch / Lobby actions) */}
       <div
         className={`rounded-3xl bg-gradient-to-r ${bannerGradient} border-2 text-white p-5 sm:p-7 shadow-2xl relative overflow-hidden animate-slide-down`}
       >
+        {/* Lightweight Pure-CSS Victory Confetti Ribbons */}
+        {didIWin && (
+          <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+            {confettiPieces.map((c, idx) => (
+              <span
+                key={idx}
+                style={{ left: c.left, animationDelay: c.delay }}
+                className={`absolute -top-4 w-2 h-4 rounded-sm ${c.color} animate-confetti`}
+              />
+            ))}
+          </div>
+        )}
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex items-start sm:items-center gap-4 max-w-3xl">
             <WinnerCrest winnerTeam={winnerTeam} />
@@ -121,6 +149,48 @@ export default function GameOverScreen({ onRequestLeave }) {
           </div>
         </div>
       </div>
+
+      {/* ROOM WIN STREAK LEADERBOARD (Persists across Rematch!) */}
+      {streakLeaders.length > 0 && (
+        <section className="rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="p-1.5 rounded-xl bg-amber-100 text-amber-700">
+              <Flame className="w-4 h-4" />
+            </span>
+            <div>
+              <div className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                Rekor Kemenangan Ruangan (Win Streak)
+              </div>
+              <div className="text-[11px] font-medium text-slate-500">
+                Skor bertahan selama Rematch di ruangan ini — pertahankan streak-mu!
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {streakLeaders.map((p) => (
+              <span
+                key={p.id}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-extrabold ${
+                  (p.winStreak || 0) >= 2
+                    ? 'bg-gradient-to-r from-amber-100 to-orange-100 border-amber-300 text-amber-950 shadow-sm'
+                    : 'bg-slate-50 border-slate-200 text-slate-700'
+                }`}
+              >
+                <Flame
+                  className={`w-3.5 h-3.5 ${
+                    (p.winStreak || 0) >= 2 ? 'text-orange-500' : 'text-amber-500'
+                  }`}
+                />
+                <span>{p.name}</span>
+                <span className="font-mono text-[11px] px-1.5 py-0.2 rounded-md bg-white/80 border border-black/10">
+                  {p.winStreak > 0 ? `${p.winStreak}x Streak` : `${p.totalWins} Win`}
+                </span>
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* AUTOMATIC END-GAME AWARDS */}
       <section className="space-y-2.5">

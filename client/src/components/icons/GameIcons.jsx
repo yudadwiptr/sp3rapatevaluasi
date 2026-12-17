@@ -224,9 +224,49 @@ export function SystemTagIcon({ tag }) {
       return <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />;
     case 'WIN':
       return <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />;
+    case 'NEPO':
+      return <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />;
     default:
       return null;
   }
+}
+
+/**
+ * Animated Steaming Corporate Coffee SVG for "Kopi & Lembur" HUD visual
+ */
+export function SteamingCoffeeSvg({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path
+        d="M8.5 6.5C8.5 5 9.8 4.8 9.8 3.2"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        className="animate-steam-1"
+      />
+      <path
+        d="M12.5 6.2C12.5 4.6 13.8 4.4 13.8 2.8"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        className="animate-steam-2"
+      />
+      <path
+        d="M5 9.5H16.5V16.5C16.5 19 14.5 21 12 21H9.5C7 21 5 19 5 16.5V9.5Z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        fill="currentColor"
+        fillOpacity="0.18"
+      />
+      <path
+        d="M16.5 11.2H18.2C19.6 11.2 20.6 12.2 20.6 13.6C20.6 15 19.6 16 18.2 16H16.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
 }
 
 /**

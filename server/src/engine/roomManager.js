@@ -133,6 +133,10 @@ export class RoomManager {
       lastCcAt: 0,
       lastReactionAt: 0,
       usedSuratKaleng: false,
+      nepoShieldUsed: false,
+      revealedPublicRole: null,
+      winStreak: 0,
+      totalWins: 0,
       investigationLogs: [],
       stickyNotes: {}, // Private: { [targetId]: { tag, text, updatedAt } }
       nightActionSelection: null,
@@ -369,6 +373,9 @@ export class RoomManager {
         status: p.status,
         eliminatedDay: p.eliminatedDay,
         eliminatedReason: p.eliminatedReason,
+        revealedPublicRole: p.revealedPublicRole || null,
+        winStreak: p.winStreak || 0,
+        totalWins: p.totalWins || 0,
         hasVotedDay: Boolean(room.dayVotes[p.id]),
         dayVoteTargetId:
           room.phase === PHASES.RAPAT_EVALUASI ? room.dayVotes[p.id] || null : null,
@@ -481,6 +488,7 @@ export class RoomManager {
       readyForMorning: room.nightState.readyForMorningIds.has(player.id),
       canUseSuratKaleng: !player.usedSuratKaleng && player.status === PLAYER_STATUS.ALIVE,
       usedSuratKaleng: Boolean(player.usedSuratKaleng),
+      nepoShieldUsed: Boolean(player.nepoShieldUsed),
       alumniEmojiVotes,
       myAlumniEmoji: isEliminated ? room.nightState.alumniEmojiVotes[player.id] || null : null,
       penjilatMessages: isPenjilat ? room.chats.penjilat.slice(-60) : [],

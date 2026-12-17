@@ -128,7 +128,10 @@ function AppShell() {
           }`}
         >
           {/* GPU-Composited 60fps Day/Night Crossfade Office Background */}
-          <OfficeSceneBackdrop isNight={isNight} />
+          <OfficeSceneBackdrop
+            isNight={isNight}
+            urgentNight={isNight && secondsLeft > 0 && secondsLeft <= 10}
+          />
 
           {/* Main Foreground Content Layer */}
           <div className="relative z-10 min-h-screen flex flex-col">

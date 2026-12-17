@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Ban,
   Coffee,
+  Crown,
   Gavel,
   IdCard,
   Megaphone,
@@ -275,16 +276,22 @@ export default function GameWorkspace() {
             </div>
           )}
 
-          {/* SP3 Verdict Banner */}
+          {/* SP3 / Anak Bos Nepo Saved Verdict Banner */}
           {room.dayVerdict && (
             <div
               className={`rounded-xl px-3.5 py-2.5 border-2 shadow flex items-center justify-center gap-2 text-center shrink-0 animate-slide-down ${
-                room.dayVerdict.type === 'SP3'
-                  ? 'bg-red-50/95 border-red-500 text-red-950'
-                  : 'bg-slate-100/95 border-slate-300 text-slate-900'
+                room.dayVerdict.type === 'NEPO_SAVED'
+                  ? 'bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-100 border-amber-400 text-amber-950'
+                  : room.dayVerdict.type === 'SP3'
+                    ? 'bg-red-50/95 border-red-500 text-red-950'
+                    : 'bg-slate-100/95 border-slate-300 text-slate-900'
               }`}
             >
-              <Gavel className="w-4 h-4 text-red-600 shrink-0" />
+              {room.dayVerdict.type === 'NEPO_SAVED' ? (
+                <Crown className="w-5 h-5 text-amber-600 shrink-0 animate-bounce" />
+              ) : (
+                <Gavel className="w-4 h-4 text-red-600 shrink-0" />
+              )}
               <span className="text-xs sm:text-sm font-black">{room.dayVerdict.message}</span>
             </div>
           )}

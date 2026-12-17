@@ -139,6 +139,8 @@ export class GameEngine {
       p.lastCcAt = 0;
       p.lastReactionAt = 0;
       p.usedSuratKaleng = false;
+      p.nepoShieldUsed = false;
+      p.revealedPublicRole = null;
       p.investigationLogs = [];
       p.stickyNotes = {};
       p.nightActionSelection = null;
@@ -825,14 +827,44 @@ export class GameEngine {
     }
 
     let sp3Player = null;
+    let nepoSavedPlayer = null;
     if (highestId && !isTie && highestVotes > skipCount) {
       const candidate = room.players.get(highestId);
       if (candidate && candidate.status === PLAYER_STATUS.ALIVE) {
-        candidate.status = PLAYER_STATUS.SP3;
-        candidate.eliminatedDay = room.day;
-        candidate.eliminatedReason = 'SP3';
-        sp3Player = candidate;
+        if (candidate.role === ROLES.ANAK_BOS && !candidate.nepoShieldUsed) {
+          // Anak Bos (Nepo Baby) is immune to their FIRST SP3 vote and publicly reveals their role!
+          candidate.nepoShieldUsed = true;
+          candidate.revealedPublicRole = ROLES.ANAK_BOS;
+          nepoSavedPlayer = candidate;
+        } else {
+          candidate.status = PLAYER_STATUS.SP3;
+          candidate.eliminatedDay = room.day;
+          candidate.eliminatedReason = 'SP3';
+          sp3Player = candidate;
+        }
       }
+    }
+
+    if (nepoSavedPlayer) {
+      room.dayVerdict = {
+        type: 'NEPO_SAVED',
+        savedId: nepoSavedPlayer.id,
+        savedName: nepoSavedPlayer.name,
+        votes: highestVotes,
+        message: `SP3 DIBATALKAN! ${nepoSavedPlayer.name} ternyata ANAK BOS ("Bapak saya komisaris!") — Kebal SP3 1x dan identitasnya kini terbongkar!`,
+      };
+      this.addSystemMessage(room, 'public', `INTERVENSI KOMISARIS: ${room.dayVerdict.message}`, 'NEPO');
+
+      room.phaseEndsAt = Date.now() + TIMERS.DAY_VERDICT_PAUSE * 1000;
+      room.phaseDuration = TIMERS.DAY_VERDICT_PAUSE;
+      this.hooks.broadcastRoomState(room);
+      this.hooks.emitAllPrivateStates(room);
+
+      room.verdictTimer = setTimeout(() => {
+        room.verdictTimer = null;
+        this.transitionToNight(room);
+      }, TIMERS.DAY_VERDICT_PAUSE * 1000);
+      return;
     }
 
     if (sp3Player) {
@@ -1095,6 +1127,17 @@ export class GameEngine {
     room.phaseEndsAt = null;
     room.phaseDuration = 0;
 
+    // Update persistent room-session Win Streaks & Total Wins!
+    const winSet = new Set(winnerInfo.winningPlayerIds || []);
+    for (const p of room.players.values()) {
+      if (winSet.has(p.id)) {
+        p.winStreak = (p.winStreak || 0) + 1;
+        p.totalWins = (p.totalWins || 0) + 1;
+      } else {
+        p.winStreak = 0;
+      }
+    }
+
     const awards = calculateEndGameAwards(room);
     room.gameOver = {
       ...winnerInfo,
@@ -1199,6 +1242,8 @@ export class GameEngine {
       p.lastCcAt = 0;
       p.lastReactionAt = 0;
       p.usedSuratKaleng = false;
+      p.nepoShieldUsed = false;
+      p.revealedPublicRole = null;
       p.investigationLogs = [];
       p.stickyNotes = {};
       p.nightActionSelection = null;

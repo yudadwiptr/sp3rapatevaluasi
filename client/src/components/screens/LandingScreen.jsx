@@ -103,7 +103,7 @@ export default function LandingScreen({ onOpenGuide }) {
               <Users className="w-3.5 h-3.5 text-indigo-600" /> 5–10 Karyawan + AI Bot
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/95 border border-slate-200/90 text-xs font-bold text-slate-700 shadow-sm">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" /> 7 Role Unik + Event Kantor
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" /> 8 Role Unik + Event Kantor
             </span>
           </div>
         </div>

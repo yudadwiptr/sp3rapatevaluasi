@@ -175,6 +175,14 @@ export function GameProvider({ children }) {
           soundManager.play('stamp');
         }
 
+        // 3b. Royal commissioner fanfare when Anak Bos cancels their own SP3!
+        if (
+          nextRoom.dayVerdict?.type === 'NEPO_SAVED' &&
+          prevRoom.dayVerdict?.savedId !== nextRoom.dayVerdict.savedId
+        ) {
+          soundManager.play('nepoSaved');
+        }
+
         // 4. Dramatic quote reveal sound when Last Words are submitted
         if (
           nextRoom.phase === 'LAST_WORDS' &&

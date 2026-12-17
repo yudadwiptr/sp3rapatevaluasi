@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Bot,
   Crown,
+  Flame,
   Megaphone,
   StickyNote,
   WifiOff,
@@ -47,7 +48,15 @@ export default function EmployeeIdCard({
 }) {
   const isEliminated = player.status !== 'ALIVE';
   const deptColor = DEPARTMENT_COLORS[player.department] || 'bg-slate-600';
-  const revealedRole = phase === 'GAME_OVER' && player.role ? ROLES_META[player.role] : null;
+  const revealedRole =
+    phase === 'GAME_OVER' && player.role
+      ? ROLES_META[player.role]
+      : player.revealedPublicRole
+        ? ROLES_META[player.revealedPublicRole]
+        : null;
+  const isRevealedAnakBos =
+    phase !== 'GAME_OVER' && player.revealedPublicRole === 'ANAK_BOS';
+  const winStreak = player.winStreak || 0;
 
   const NightIcon =
     nightActionIcon === 'sabotage'
@@ -102,6 +111,26 @@ export default function EmployeeIdCard({
               {player.isHost && (
                 <span className="inline-flex items-center gap-0.5 px-1 rounded bg-amber-400 text-slate-950 text-[8px] font-black">
                   <Crown className="w-2.5 h-2.5" /> HOST
+                </span>
+              )}
+              {winStreak >= 1 && (
+                <span
+                  title={`Menang ${winStreak}x beruntun di ruangan ini`}
+                  className={`inline-flex items-center gap-0.5 px-1 rounded text-[8px] font-black ${
+                    winStreak >= 2
+                      ? 'bg-gradient-to-r from-amber-300 to-orange-400 text-slate-950 shadow-sm'
+                      : 'bg-white/20 text-white'
+                  }`}
+                >
+                  <Flame className="w-2.5 h-2.5" /> {winStreak}x
+                </span>
+              )}
+              {isRevealedAnakBos && (
+                <span
+                  title="Identitas Anak Bos terbongkar!"
+                  className="inline-flex items-center gap-0.5 px-1 rounded bg-yellow-300 text-slate-950 text-[8px] font-black shadow"
+                >
+                  <Crown className="w-2.5 h-2.5" /> ANAK BOS
                 </span>
               )}
               {player.isBot && (
