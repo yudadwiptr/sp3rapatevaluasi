@@ -238,24 +238,24 @@ export default function LandingScreen({ onOpenGuide }) {
                 </div>
               </div>
 
-              {/* Compact 5x2 Avatar Picker */}
+              {/* Balanced 5x2 Square Avatar Picker (True 1:1 proportions, zero distortion) */}
               <div>
-                <label className="block text-[11px] font-extrabold text-slate-700 mb-1">
+                <label className="block text-[11px] font-extrabold text-slate-700 mb-1.5">
                   Pilih Foto ID Card
                 </label>
-                <div className="grid grid-cols-5 gap-1.5">
+                <div className="grid grid-cols-5 gap-2 justify-items-center">
                   {EMPLOYEE_AVATARS.map((av) => (
                     <button
                       key={av.id}
                       type="button"
                       onClick={() => setAvatarId(av.id)}
-                      className={`relative rounded-xl overflow-hidden border-2 h-12 sm:h-14 w-full transition-all flex items-center justify-center ${
+                      className={`relative rounded-xl overflow-hidden border-2 w-14 h-14 sm:w-[60px] sm:h-[60px] aspect-square transition-all ${
                         avatarId === av.id
-                          ? 'border-indigo-600 ring-2 ring-indigo-400/50 scale-[1.03] shadow-sm'
+                          ? 'border-indigo-600 ring-2 ring-indigo-400/50 scale-105 shadow-sm'
                           : 'border-slate-200 hover:border-slate-400 opacity-85 hover:opacity-100'
                       }`}
                     >
-                      <EmployeeAvatar avatarId={av.id} className="w-full h-full object-cover" />
+                      <EmployeeAvatar avatarId={av.id} className="w-full h-full" />
                     </button>
                   ))}
                 </div>

@@ -11,6 +11,7 @@ export default function EmployeeAvatar({ avatarId = 1, className = 'w-full h-ful
   return (
     <svg
       viewBox="0 0 120 120"
+      preserveAspectRatio="xMidYMid slice"
       className={className}
       xmlns="http://www.w3.org/2000/svg"
       aria-label={`Avatar ${cfg.label}`}
